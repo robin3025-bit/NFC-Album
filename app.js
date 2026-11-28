@@ -209,11 +209,62 @@ function setupEditor(categories) {
   get("title").oninput = event => { album.title = event.target.value; changed(); };
   function controls(locked) {
     busy = locked;
+    get("album-manager").inert = locked;
     form.inert = locked;
     login.disabled = locked || !drive.configured;
     save.disabled = locked || !drive.connected();
     saved.disabled = locked || !drive.connected() || !known.size;
     get("open").disabled = saved.disabled || !saved.value;
+  }
+  let listVersion = 0;
+  let coverUrls = [];
+  async function showCards(files) {
+    const version = ++listVersion;
+    coverUrls.forEach(url => URL.revokeObjectURL(url));
+    coverUrls = [];
+    const container = get("album-cards");
+    container.replaceChildren();
+    get("album-message").textContent = files.length ? "앨범을 선택하세요." : "저장된 앨범이 없습니다.";
+    for (const file of files) {
+      const card = document.createElement("article"), cover = document.createElement("div");
+      card.className = "album-card";
+      cover.className = "album-cover";
+      const heading = document.createElement("h3"), info = document.createElement("p");
+      heading.textContent = file.name.replace(/\.album\.json$/, "");
+      info.textContent = "앨범 정보를 불러오는 중";
+      const actions = document.createElement("div");
+      actions.className = "album-actions";
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.textContent = "수정";
+      edit.onclick = () => { saved.value = file.id; controls(busy); get("open").click(); };
+      const view = document.createElement("a");
+      view.textContent = "감상"; view.href = drive.albumLink(file); view.target = "_blank"; view.rel = "noopener";
+      const copy = document.createElement("button");
+      copy.type = "button"; copy.textContent = "주소 복사";
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(drive.albumLink(file)); status("감상 링크를 복사했습니다."); }
+        catch { status("감상 링크를 복사할 수 없습니다. 감상 링크를 길게 눌러 복사하세요."); }
+      };
+      actions.append(edit, view, copy);
+      card.append(cover, heading, info, actions);
+      container.append(card);
+      try {
+        const data = await drive.loadAlbum(file, true);
+        if (version !== listVersion) return;
+        heading.textContent = data.title || "제목 없는 앨범";
+        info.textContent = `음악 ${data.tracks.length}곡 · 사진 ${data.photos.length}장`;
+        if (data.photos[0]) {
+          const src = await drive.loadEditorMedia(data.photos[0]);
+          if (version !== listVersion) { URL.revokeObjectURL(src); return; }
+          coverUrls.push(src);
+          const img = document.createElement("img"); img.src = src; img.alt = "";
+          cover.replaceWith(img);
+        }
+      } catch {
+        if (version !== listVersion) return;
+        info.textContent = "앨범 정보를 불러오지 못했습니다. 다시 연결해 주세요.";
+      }
+    }
   }
   async function refresh() {
     const files = await drive.listAlbums();
@@ -221,6 +272,7 @@ function setupEditor(categories) {
     const placeholder = new Option("저장한 앨범 선택", "");
     saved.replaceChildren(placeholder, ...files.map(file => new Option(file.name.replace(/\.album\.json$/, ""), file.id)));
     saved.value = known.has(identity.id) ? identity.id : "";
+    void showCards(files);
   }
   function canDiscard() { return !dirty || confirm("저장하지 않은 변경 내용을 버릴까요?"); }
   saved.onchange = () => controls(busy);

@@ -16,7 +16,7 @@ input:not([type=checkbox],[type=range],[type=file]),select{width:100%;min-width:
 .row,.file-controls{display:flex;align-items:center;gap:6px}.row button,.file-controls button{flex:none}
 .upload{position:relative;display:inline-grid;place-items:center;margin-top:12px;background:#eff5ff;color:#183d76}.upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .files{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px}
-.files li{display:flex;align-items:center;gap:8px;min-width:0}.filename{flex:1;overflow-wrap:anywhere}.mini{width:34px;height:34px;object-fit:cover;border-radius:5px}
+.files li{flex-wrap:wrap;display:flex;align-items:center;gap:8px;min-width:0}.filename{flex:1;overflow-wrap:anywhere}.mini{width:34px;height:34px;object-fit:cover;border-radius:5px}
 .theme-carousel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-top:12px}
 .theme-carousel button{font-size:1.5rem}
 #theme-slide{margin:0;min-width:0;touch-action:pan-y}
@@ -52,3 +52,16 @@ input:not([type=checkbox],[type=range],[type=file]),select{width:100%;min-width:
 body.viewer main{display:block;max-width:476px}body.viewer .preview-label{display:none}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:16px}#preview{position:static}section{padding:15px}}
 @media(max-width:380px){.file-controls{gap:3px}.file-controls button{padding:5px}.player{padding:16px}}
+
+#album-manager{margin-top:18px;min-width:0}
+#album-message{color:#536271;margin:8px 0;overflow-wrap:anywhere}
+#album-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.album-card{min-width:0;border:1px solid #dbe2e8;border-radius:12px;padding:10px}
+.album-card img,.album-cover{width:100%;height:120px;object-fit:cover;border-radius:8px;background:#e7ebf0}
+.album-card h3{font-size:1rem;margin:8px 0 3px;overflow-wrap:anywhere}
+.album-card p{font-size:.875rem;color:#536271}
+.album-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.album-actions button,.album-actions a{font:inherit;padding:8px;border:1px solid #c6d0db;border-radius:9px;background:white;color:inherit;text-decoration:none}
+main,main > *,section,.row,.file-controls,.files li > input{min-width:0}
+.files li > input{flex:1 1 140px;width:auto}
+@media(max-width:760px){header{flex-wrap:wrap} .row{flex-wrap:wrap}.row select,.row input{flex:1 1 180px}input:not([type=checkbox],[type=range],[type=file]),select,textarea{font-size:16px} .transport{flex-wrap:wrap}}

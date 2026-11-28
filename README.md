@@ -7,6 +7,10 @@
 - `themes.json`과 `backgrounds/`는 카테고리와 이미지 소재를 관리합니다. `serve.mjs`는 로컬 미리보기 서버입니다.
 - 개발 규칙은 [AGENTS.md](AGENTS.md), 진행 상태와 검수 결과는 [PROJECT_STATUS.md](PROJECT_STATUS.md), 버전 이력과 우선순위는 [CHANGELOG.md](CHANGELOG.md)와 [TODO.md](TODO.md)에 있습니다.
 
+## 내 앨범 관리
+
+Google 계정을 연결하면 접근 가능한 본인 앨범의 대표 사진, 제목과 곡·사진 개수를 볼 수 있습니다. 감상, 수정, 주소 복사와 새 앨범 만들기를 지원합니다. 삭제는 공유 파일 관계를 검증할 수 있을 때까지 보류합니다.
+
 ## 로컬 시연
 
 이 저장소에서 `node serve.mjs`를 실행하고 `http://127.0.0.1:8765/`를 엽니다. Google 계정을 연결하기 전에도 선택한 사진과 음악을 미리보기에서 재생할 수 있습니다.
