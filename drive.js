@@ -16,7 +16,6 @@ export function mediaUrl(file, authenticated = false) {
   url.searchParams.set("alt", "media");
   if (!authenticated) {
     url.searchParams.set("key", browserKey);
-    if (validId(file.resourceKey)) url.searchParams.set("resourceKey", file.resourceKey);
   }
   return url;
 }
