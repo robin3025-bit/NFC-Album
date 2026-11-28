@@ -1,6 +1,6 @@
 # 다음 작업
 
-- 배포한 [NFC 탭 실증 주소](https://robin3025-bit.github.io/NFC-Album-v02-test/nfc-tabs/)를 별도 NFC 태그에 기록해 Samsung Internet·Android Chrome·iOS Safari에서 반복 열기, 전면 전환과 닫기 결과를 각각 기록한다. 실증 페이지는 앨범 앱과 분리한다.
+- 승인 후 독립 실증 수정본을 재배포한다. Samsung Internet의 표시 수와 실제 탭 수를 비교하고 세 브라우저에서 홈 이동·최근 앱에서 종료·강제 종료를 구분해 NFC 재접촉을 확인한다.
 
 1. Android·iOS에서 NFC 반복 접속 후 다운로드 폴더에 새 파일이 생기는지 확인한다.
 2. 실계정 양방향 Drive 목록 분리와 앨범 수정 후 기존 URL 유지 여부를 확인한다.
