@@ -79,7 +79,7 @@ export async function listAlbums() {
     const url = new URL(api + "/files");
     url.search = new URLSearchParams({
       q: "trashed = false and 'me' in owners and (appProperties has { key='studio' and value='personal-music-album-v02' } or (name = 'album.json' and mimeType = 'application/json'))",
-      fields: "nextPageToken,files(id,name,resourceKey,parents)", orderBy: "modifiedTime desc", pageSize: "100",
+      fields: "nextPageToken,files(id,name,resourceKey,parents,modifiedTime)", orderBy: "modifiedTime desc", pageSize: "100",
       ...(pageToken ? { pageToken } : {}),
     });
     const result = await (await request(url)).json();

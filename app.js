@@ -73,6 +73,17 @@ function setupEditor(categories) {
   const saved = get("saved"), save = get("save"), login = get("login"), link = get("link");
   let album = blank(), identity = {}, known = new Map(), dirty = false, busy = false;
   form.hidden = false;
+  get("editor-nav").hidden = false;
+  function showScreen(manage) {
+    get("album-manager").hidden = !manage;
+    form.hidden = manage;
+    preview.hidden = manage;
+    get("nav-create").toggleAttribute("aria-current", !manage);
+    get("nav-manage").toggleAttribute("aria-current", manage);
+    get("layout").classList.toggle("managing", manage);
+  }
+  get("nav-create").onclick = () => showScreen(false);
+  get("nav-manage").onclick = () => showScreen(true);
 
   function showLink() {
     link.value = identity.id ? drive.albumLink(identity) : "";
@@ -87,6 +98,7 @@ function setupEditor(categories) {
   function reset(next, file = {}) {
     const old = album;
     album = next; identity = file; dirty = false;
+    get("editor-heading").textContent = identity.id ? "앨범 수정" : "새 앨범 만들기";
     get("title").value = album.title;
     get("share").checked = false;
     renderFiles("tracks");
@@ -114,6 +126,42 @@ function setupEditor(categories) {
         name.className = "filename"; name.textContent = item.file?.name ?? `사진 ${index + 1}`;
         row.append(img, name);
       }
+      if (!tracks) {
+        const representative = document.createElement("button");
+        representative.type = "button";
+        representative.textContent = index === 0 ? "대표 사진" : "대표로 지정";
+        representative.disabled = index === 0;
+        representative.onclick = () => {
+          items.unshift(items.splice(index, 1)[0]);
+          renderFiles(kind);
+          changed();
+        };
+        controls.append(representative);
+      }
+      const replace = document.createElement("label");
+      replace.className = "replace-file";
+      replace.textContent = "교체";
+      const replacement = document.createElement("input");
+      replacement.type = "file";
+      replacement.accept = tracks ? "audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" : "image/*";
+      replacement.setAttribute("aria-label", (index + 1) + "번 " + (tracks ? "곡" : "사진") + " 교체");
+      replacement.onchange = () => {
+        const file = replacement.files[0];
+        const prefix = tracks ? "audio/" : "image/";
+        const compatible = file && (file.type.startsWith(prefix) || (tracks && /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name)));
+        const total = [...album.tracks, ...album.photos].reduce((sum, entry) => sum + (entry === item ? 0 : entry.file?.size ?? 0), 0);
+        if (!compatible || !file.size || file.size > 20 * 1024 * 1024 || total + file.size > 50 * 1024 * 1024) {
+          status("파일 형식과 용량을 확인하세요.");
+          return;
+        }
+        const next = { file, src: URL.createObjectURL(file), ...(tracks ? { title: file.name.replace(/\.[^.]+$/, "").slice(0, 120) } : {}) };
+        items[index] = next;
+        renderFiles(kind);
+        changed();
+        release(item);
+      };
+      replace.append(replacement);
+      controls.append(replace);
       for (const [text, label, delta] of [["↑", "위로", -1], ["↓", "아래로", 1], ["삭제", "삭제", 0]]) {
         const button = document.createElement("button");
         button.type = "button"; button.textContent = text;
@@ -134,10 +182,10 @@ function setupEditor(categories) {
   }
   for (const [kind, prefix] of [["tracks", "audio"], ["photos", "image"]]) {
     const input = get(kind);
-    input.onchange = () => {
+    const addFiles = files => {
       const limit = 1024 * 1024;
       let total = [...album.tracks, ...album.photos].reduce((sum, item) => sum + (item.file?.size ?? 0), 0);
-      const accepted = [...input.files].filter(file => {
+      const accepted = [...files].filter(file => {
         const supported = file.type.startsWith(prefix + "/") ||
           (kind === "tracks" && /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name));
         if (!supported || !file.size || file.size > 20 * limit || total + file.size > 50 * limit) return false;
@@ -147,11 +195,14 @@ function setupEditor(categories) {
       album[kind].push(...accepted.map(file => ({
         file, title: file.name.replace(/\.[^.]+$/, "").slice(0, 120), src: URL.createObjectURL(file),
       })));
-      status(accepted.length < input.files.length ? "지원 형식 또는 용량 기준에 맞지 않는 파일을 건너뛰었습니다." : "");
-      input.value = "";
+      status(accepted.length < files.length ? "지원 형식 또는 용량 기준에 맞지 않는 파일을 건너뛰었습니다." : "");
       renderFiles(kind);
       changed();
     };
+    input.onchange = () => { addFiles([...input.files]); input.value = ""; };
+    const dropZone = input.closest("section");
+    dropZone.addEventListener("dragover", event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); });
+    dropZone.addEventListener("drop", event => { event.preventDefault(); addFiles([...event.dataTransfer.files]); });
   }
   const category = get("theme-category"), slide = get("theme-slide"), image = get("theme-image");
   const previousTheme = get("theme-prev"), nextTheme = get("theme-next");
@@ -224,8 +275,13 @@ function setupEditor(categories) {
     coverUrls = [];
     const container = get("album-cards");
     container.replaceChildren();
+    const search = get("album-search").value.trim().toLocaleLowerCase();
+    const sort = get("album-sort").value;
+    const ordered = [...files].sort((a, b) => sort === "title" ? a.name.localeCompare(b.name, "ko") :
+      sort === "oldest" ? (a.modifiedTime || "").localeCompare(b.modifiedTime || "") : (b.modifiedTime || "").localeCompare(a.modifiedTime || ""));
     get("album-message").textContent = files.length ? "앨범을 선택하세요." : "저장된 앨범이 없습니다.";
-    for (const file of files) {
+    for (const file of ordered) {
+
       const card = document.createElement("article"), cover = document.createElement("div");
       card.className = "album-card";
       cover.className = "album-cover";
@@ -252,6 +308,8 @@ function setupEditor(categories) {
         const data = await drive.loadAlbum(file, true);
         if (version !== listVersion) return;
         heading.textContent = data.title || "제목 없는 앨범";
+        file.albumTitle = data.title;
+        card.hidden = Boolean(search && !heading.textContent.toLocaleLowerCase().includes(search));
         info.textContent = `음악 ${data.tracks.length}곡 · 사진 ${data.photos.length}장`;
         if (data.photos[0]) {
           const src = await drive.loadEditorMedia(data.photos[0]);
@@ -262,6 +320,7 @@ function setupEditor(categories) {
         }
       } catch {
         if (version !== listVersion) return;
+        card.hidden = Boolean(search && !heading.textContent.toLocaleLowerCase().includes(search));
         info.textContent = "앨범 정보를 불러오지 못했습니다. 다시 연결해 주세요.";
       }
     }
@@ -269,11 +328,14 @@ function setupEditor(categories) {
   async function refresh() {
     const files = await drive.listAlbums();
     known = new Map(files.map(file => [file.id, file]));
+    get("nav-manage").textContent = `내 앨범 관리 (${files.length})`;
     const placeholder = new Option("저장한 앨범 선택", "");
     saved.replaceChildren(placeholder, ...files.map(file => new Option(file.name.replace(/\.album\.json$/, ""), file.id)));
     saved.value = known.has(identity.id) ? identity.id : "";
     void showCards(files);
   }
+  get("album-search").oninput = () => { void showCards([...known.values()]); };
+  get("album-sort").onchange = () => { void showCards([...known.values()]); };
   function canDiscard() { return !dirty || confirm("저장하지 않은 변경 내용을 버릴까요?"); }
   saved.onchange = () => controls(busy);
   get("new").onclick = () => { if (canDiscard()) { reset(blank()); saved.value = ""; controls(false); status(""); } };
@@ -284,6 +346,7 @@ function setupEditor(categories) {
     controls(true);
     try {
       reset(await withEditorSources(await drive.loadAlbum(file, true)), { ...file, folderId: file.parents?.[0] });
+      showScreen(false);
       status("앨범을 열었습니다.");
     }
     catch (error) { status(error.message); }
@@ -316,7 +379,7 @@ function setupEditor(categories) {
       await drive.saveAlbum({ ...album, title: album.title.trim() }, identity, status);
       dirty = false;
       showLink();
-      status("Google Drive에 저장했습니다.");
+      status("Google Drive에 저장했습니다. 감상 주소를 확인하세요.");
       try { await refresh(); }
       catch { status("앨범을 저장했습니다. 앨범 목록은 다시 연결하면 갱신됩니다."); }
     } catch (error) { status(error.message); }

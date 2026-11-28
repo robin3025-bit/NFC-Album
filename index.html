@@ -10,18 +10,19 @@
 </head>
 <body>
 <header id="header"><div><strong>나만의 음악 앨범</strong><span>앨범 제작 도구 · V0.2</span></div><button id="login">Google 계정 연결</button></header>
+<nav id="editor-nav" aria-label="앨범 메뉴" hidden><button type="button" id="nav-create" aria-current="page">앨범 만들기</button><button type="button" id="nav-manage">내 앨범 관리 (0)</button></nav>
 <main id="layout">
+<section id="album-manager" hidden><h1>내 앨범 관리</h1><label for="album-search">앨범 검색</label><input id="album-search" type="search" placeholder="제목 검색"><label for="album-sort">정렬</label><select id="album-sort"><option value="recent">최근 수정순</option><option value="oldest">오래된 수정순</option><option value="title">제목순</option></select><p id="album-message">Google 계정을 연결하면 내 앨범을 볼 수 있습니다.</p><div id="album-cards"></div></section>
 <form id="editor" hidden>
 <section>
-<h1>앨범 만들기</h1>
-<div id="album-manager"><h2>내 앨범 관리</h2><p id="album-message">Google 계정을 연결하면 내 앨범을 볼 수 있습니다.</p><div id="album-cards"></div></div>
+<h1 id="editor-heading">새 앨범 만들기</h1><p class="limits">사진과 음악을 모아 나만의 감상 페이지를 만듭니다.</p>
 <label for="saved">기존 앨범</label>
 <div class="row"><select id="saved" disabled><option value="">저장한 앨범 선택</option></select><button id="open" type="button" disabled>열기</button><button id="new" type="button">새 앨범</button></div>
 <label for="title">앨범 제목</label>
 <input id="title" maxlength="120" placeholder="앨범 제목을 입력하세요" required>
 </section>
-<section><h2>음악</h2><p class="limits">파일당 20MB, 앨범에 새로 추가하는 파일은 합계 50MB까지 가능합니다.</p><label class="upload">음악 파일 추가<input type="file" id="tracks" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple></label><ul class="files" id="track-list"></ul></section>
-<section><h2>사진</h2><label class="upload">사진 파일 추가<input type="file" id="photos" accept="image/*" multiple></label><ul class="files" id="photo-list"></ul></section>
+<section><h2>음악</h2><p class="limits">파일당 20MB, 앨범에 새로 추가하는 파일은 합계 50MB까지 가능합니다.</p><label class="upload">음악 파일 추가<input type="file" id="tracks" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple></label><p class="limits">목록에서 제거해도 Drive 원본은 유지됩니다. 파일을 이 영역에 놓아 추가할 수 있습니다.</p><ul class="files" id="track-list"></ul></section>
+<section><h2>사진</h2><label class="upload">사진 파일 추가<input type="file" id="photos" accept="image/*" multiple></label><p class="limits">목록에서 제거해도 Drive 원본은 유지됩니다. 파일을 이 영역에 놓아 추가할 수 있습니다.</p><ul class="files" id="photo-list"></ul></section>
 <section>
 <h2>디자인 테마</h2>
 <div id="themes">
@@ -38,7 +39,7 @@
   <p id="theme-error" hidden>테마 목록을 불러오지 못했습니다. 현재 테마를 유지합니다.</p>
 </div>
 </section>
-<section><label class="check"><input type="checkbox" id="share"> 이 앨범의 제목, 사진, 음악을 링크가 있는 누구나 열 수 있도록 공유합니다.</label><button class="primary" id="save" type="submit">내 Google Drive에 저장</button><div class="row" id="link-row" hidden><input id="link" aria-label="감상 링크" readonly><button id="copy" type="button">복사</button></div></section>
+<section><label class="check"><input type="checkbox" id="share"> 이 앨범의 제목, 사진, 음악을 링크가 있는 누구나 열 수 있도록 공유합니다.</label><button class="primary" id="save" type="submit">저장 및 감상 페이지 생성</button><div class="row" id="link-row" hidden><input id="link" aria-label="감상 링크" readonly><button id="copy" type="button">복사</button></div></section>
 </form>
 <aside id="preview" hidden><p class="preview-label">모바일 실시간 미리보기</p><div id="player"></div></aside>
 </main>

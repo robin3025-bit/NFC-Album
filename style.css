@@ -65,3 +65,14 @@ body.viewer main{display:block;max-width:476px}body.viewer .preview-label{displa
 main,main > *,section,.row,.file-controls,.files li > input{min-width:0}
 .files li > input{flex:1 1 140px;width:auto}
 @media(max-width:760px){header{flex-wrap:wrap} .row{flex-wrap:wrap}.row select,.row input{flex:1 1 180px}input:not([type=checkbox],[type=range],[type=file]),select,textarea{font-size:16px} .transport{flex-wrap:wrap}}
+
+#editor-nav{max-width:1120px;margin:16px auto 0;padding:0 18px;display:flex;gap:8px}
+#editor-nav button[aria-current]{background:#1d4b85;color:white;border-color:#1d4b85}
+#layout.managing{display:block} #album-manager{max-width:900px;margin:0 auto}
+#album-cards{display:grid;grid-template-columns:1fr;gap:8px;max-height:65vh;overflow-y:auto}
+.album-card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:3px 12px;align-items:center}
+.album-card img,.album-cover{width:56px;height:56px;grid-row:span 2}
+.album-card h3{margin:0} .album-card p{grid-column:2}
+.album-actions{grid-column:1 / -1;margin-top:3px}
+.replace-file{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:7px;border:1px solid #c6d0db;border-radius:9px;min-height:42px;cursor:pointer}
+.replace-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
