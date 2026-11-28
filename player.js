@@ -66,11 +66,13 @@ function mediaSlot() {
   }
   return {
     clear,
-    async load(item) {
+    async load(item, progress) {
       const controller = new AbortController();
       request = controller;
       try {
-        const blob = await item.load(controller.signal);
+        const blob = await item.load(controller.signal, value => {
+          if (request === controller) progress?.(value);
+        });
         if (request !== controller) return undefined;
         objectUrl = URL.createObjectURL(blob);
         return objectUrl;
@@ -87,7 +89,7 @@ export function mountPlayer(root) {
     <h2></h2><input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
     <div class="time"><span>0:00</span><span>0:00</span></div>
     <div class="transport"><button type="button">이전 곡</button><button type="button" class="accent">재생</button><button type="button">다음 곡</button></div>
-    <p class="player-error" role="status" hidden></p><strong>플레이리스트</strong><ol class="playlist"></ol><audio preload="metadata"></audio>`;
+    <p class="track-status" role="status" hidden></p><p class="player-error" role="status" hidden></p><strong>플레이리스트</strong><ol class="playlist"></ol><audio preload="metadata"></audio>`;
   const find = s => root.querySelector(s);
   const [previous, toggle, next] = root.querySelectorAll(".transport button");
   const [backPhoto, forwardPhoto] = root.querySelectorAll(".photo-controls button");
@@ -96,6 +98,11 @@ export function mountPlayer(root) {
   let album = {tracks: [], photos: []}, track = 0, photo = 0, trackSrc, photoSrc;
   const photoMedia = mediaSlot(), trackMedia = mediaSlot();
   let trackLoad;
+  const trackStatus = find(".track-status");
+  function showTrackStatus(message) {
+    trackStatus.textContent = message;
+    trackStatus.hidden = !message;
+  }
   function notice(message) { error.textContent = message; error.hidden = !message; }
   async function play() {
     const selected = trackSrc, pending = trackLoad;
@@ -134,6 +141,7 @@ export function mountPlayer(root) {
     find("h2").textContent = song?.title || (song ? "제목 없는 곡" : "등록된 음악이 없습니다");
     if (song?.src !== trackSrc) {
       notice("");
+      showTrackStatus("");
       trackMedia.clear();
       trackLoad = undefined;
       trackSrc = song?.src;
@@ -145,14 +153,21 @@ export function mountPlayer(root) {
       }
       if (song?.load) {
         toggle.disabled = true;
-        trackLoad = trackMedia.load(song).then(src => {
+        showTrackStatus("음원 불러오는 중");
+        trackLoad = trackMedia.load(song, percent => {
+          showTrackStatus(`음원 불러오는 중 · ${percent}%`);
+        }).then(src => {
           if (!src) return false;
           audio.src = src;
           trackLoad = undefined;
           toggle.disabled = false;
+          showTrackStatus("재생 준비 완료");
           return true;
         }).catch(error => {
-          if (trackSrc === song.src) notice(error.message);
+          if (trackSrc === song.src) {
+            showTrackStatus("");
+            notice(error.message);
+          }
           return false;
         });
       }
@@ -195,13 +210,17 @@ export function mountPlayer(root) {
   };
   audio.ontimeupdate = audio.ondurationchange = syncTime;
   seek.oninput = () => { if (!seek.disabled) audio.currentTime = Number(seek.value); };
-  return nextAlbum => {
+  return (nextAlbum, prioritizeTrack = false) => {
     track = Math.max(0, nextAlbum.tracks.findIndex(song => song.src === trackSrc));
     photo = Math.max(0, nextAlbum.photos.findIndex(item => item.src === photoSrc));
     album = nextAlbum;
     find("h1").textContent = album.title || "나의 음악 앨범";
     applyTheme(root, album.theme);
-    showPhoto();
     showTrack();
+    if (prioritizeTrack && trackLoad) {
+      backPhoto.disabled = forwardPhoto.disabled = true;
+      return trackLoad.then(showPhoto);
+    }
+    showPhoto();
   };
 }

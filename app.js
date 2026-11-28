@@ -5,11 +5,10 @@ const get = id => document.getElementById(id);
 const status = message => { get("status").textContent = message; };
 const updatePlayer = mountPlayer(get("player"));
 const query = new URLSearchParams(location.search);
-const categories = await loadThemes().catch(() => new Map());
+const themeCatalog = loadThemes().catch(() => new Map());
 const preview = get("preview");
 preview.hidden = false;
-const defaultTheme = categories.values().next().value?.ids[0] ?? "dark";
-const blank = () => ({ title: "", theme: defaultTheme, tracks: [], photos: [] });
+
 
 async function withEditorSources(album) {
   const created = [];
@@ -38,11 +37,12 @@ if (query.has("album")) {
     status("앨범을 불러오는 중입니다.");
     try {
       const album = await drive.loadAlbum(file);
-      const inline = item => ({ ...item, src: item.id, load: signal => drive.loadViewerMedia(item, signal) });
-      updatePlayer({ ...album, tracks: album.tracks.map(inline), photos: album.photos.map(inline) });
+      const inline = item => ({ ...item, src: item.id, load: (signal, progress) => drive.loadViewerMedia(item, signal, progress) });
+      const ready = updatePlayer({ ...album, theme: "dark", tracks: album.tracks.map(inline), photos: album.photos.map(inline) }, true);
+      void Promise.all([themeCatalog, ready]).then(() => applyTheme(get("player"), album.theme));
       for (const item of album.legacyVideos ?? []) {
         const video = document.createElement("video");
-        video.className = "legacy-video"; video.controls = true; video.preload = "metadata";
+        video.className = "legacy-video"; video.controls = true; video.preload = "none";
         video.src = drive.mediaUrl(item).href;
         video.setAttribute("aria-label", item.name || "기존 앨범 영상");
         get("player").append(video);
@@ -57,10 +57,16 @@ if (query.has("album")) {
   }
   void openViewer();
 } else {
-  setupEditor();
+  const gis = document.createElement("script");
+  gis.src = "https://accounts.google.com/gsi/client";
+  gis.async = true;
+  document.head.append(gis);
+  setupEditor(await themeCatalog);
 }
 
-function setupEditor() {
+function setupEditor(categories) {
+  const defaultTheme = categories.values().next().value?.ids[0] ?? "dark";
+  const blank = () => ({ title: "", theme: defaultTheme, tracks: [], photos: [] });
   const form = get("editor");
   const saved = get("saved"), save = get("save"), login = get("login"), link = get("link");
   let album = blank(), identity = {}, known = new Map(), dirty = false, busy = false;

@@ -136,9 +136,25 @@ export async function loadAlbum(file, authenticated = false) {
   const response = await request(mediaUrl(file, authenticated), { cache: "no-store", headers: mediaHeaders(file) }, authenticated);
   return normalize(await response.json());
 }
-export async function loadViewerMedia(file, signal) {
+export async function loadViewerMedia(file, signal, progress) {
   const response = await request(mediaUrl(file), { headers: mediaHeaders(file), cache: "no-store", signal }, false);
-  return response.blob();
+  const total = Number(response.headers.get("Content-Length"));
+  if (!progress || !Number.isSafeInteger(total) || total <= 0 || !response.body) return response.blob();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0, last = -1;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    const percent = Math.min(99, Math.floor(received * 100 / total));
+    if (received <= total && percent !== last) {
+      progress(percent);
+      last = percent;
+    }
+  }
+  return new Blob(chunks, { type: response.headers.get("Content-Type") ?? "" });
 }
 export async function loadEditorMedia(file) {
   const response = await request(mediaUrl(file, true), { headers: mediaHeaders(file) });
