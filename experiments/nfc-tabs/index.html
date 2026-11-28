@@ -16,6 +16,8 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
 <button id="check" type="button">다른 탭 확인</button>
 <button id="focus" type="button" disabled>다른 탭에 전환 요청</button>
 <button id="close" type="button" disabled>현재 중복 탭 닫기</button>
+<button id="close-others" type="button" disabled>다른 동일 페이지 탭 모두 닫기</button>
+<p id="bulk-result" role="status">현재 탭을 유지하며 응답한 실증 탭에만 요청을 보냅니다.</p>
 <p>화면 전환 <span id="switching">미시도</span></p><p>탭 닫기 <span id="closing">미시도</span></p><p>탭 재사용 <span id="reuse">미시도</span></p><small>최근 확인 요청에 응답한 페이지를 셉니다. 브라우저 탭 목록의 실제 개수는 다를 수 있으며, 중지되거나 종료된 탭은 응답하지 않을 수 있습니다. NFC가 여는 탭은 기기와 브라우저가 결정하며, 웹페이지의 닫기와 전환 요청은 차단될 수 있습니다.</small>
 </section>
 <section>
@@ -39,6 +41,7 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
   byId("tab-id").textContent = id;
   byId("mode").textContent = auto ? "자동 닫기 시험 모드" : "관찰 모드 · 자동 닫기 끔";
   const peers = new Map();
+  let bulk;
   let channel, popup, timer, poll, round = 0, accepting = false, checkedLaunch = false;
   const channelName = "nfc-album-tab-experiment-v2:" + location.pathname.replace(/(?:index\.html)?$/, "");
   function connect() {
@@ -52,6 +55,7 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
   function render() {
     byId("status").textContent = channel ? `${peers.size + 1}개 응답 (현재 탭 포함)` : "1개 · 다른 탭 감지 불가";
     byId("focus").disabled = byId("close").disabled = !peers.size;
+    byId("close-others").disabled = !channel || Boolean(bulk);
   }
   function closeTab(target, automatic) {
     byId("closing").textContent = automatic ? "자동 닫기 시도 중" : "수동 닫기 시도 중";
@@ -63,7 +67,8 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
       send("closing", target, result);
     }, 400);
   }
-  function check(allowAuto = false) {
+  function check(allowAuto = false, onComplete) {
+    if (bulk && !onComplete) return;
     clearTimeout(timer);
     peers.clear();
     render();
@@ -74,12 +79,52 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
     timer = setTimeout(() => {
       accepting = false;
       render();
+      onComplete?.();
       if (!allowAuto || !auto || document.hidden) return;
       const older = [...peers].find(([key, time]) => time < started || time === started && key < id);
       if (older) {
         closeTab(older[0], true);
       } else byId("closing").textContent = "응답한 이전 탭이 없어 자동 닫기를 시도하지 않았습니다.";
     }, 950);
+  }
+  function requestOtherTabsClose() {
+    if (!channel || bulk) return;
+    const operation = { targets: new Map() };
+    bulk = operation;
+    byId("bulk-result").textContent = "종료 요청을 보낼 탭을 확인하는 중입니다.";
+    check(false, () => {
+      for (const target of peers.keys()) {
+        if (target !== id) operation.targets.set(target, "pending");
+      }
+      if (!operation.targets.size) {
+        byId("bulk-result").textContent = "응답한 다른 탭이 없습니다. 복원되거나 중지된 탭은 브라우저 탭 목록에서 확인하세요.";
+        bulk = undefined;
+        render();
+        return;
+      }
+      let observablePopup, observableId;
+      try {
+        const popupId = popup?.document.getElementById("tab-id")?.textContent;
+        if (operation.targets.has(popupId) && popup.location.pathname === location.pathname) {
+          observablePopup = popup;
+          observableId = popupId;
+        }
+      } catch {}
+      operation.token = id + ":" + round;
+      const expires = Date.now() + 2000;
+      for (const target of operation.targets.keys()) send("close-request", target, { token: operation.token, expires });
+      byId("bulk-result").textContent = `${operation.targets.size}개 탭에 종료 요청을 보냈습니다.`;
+      setTimeout(() => {
+        if (observablePopup?.closed) operation.targets.set(observableId, "verified");
+        const values = [...operation.targets.values()];
+        const verified = values.filter(value => value === "verified").length;
+        const failed = values.filter(value => value === "failed").length;
+        byId("bulk-result").textContent =
+          `요청 ${values.length}개 · 종료 확인 ${verified}개 · 닫기 실패 ${failed}개 · 미확인 ${values.length - verified - failed}개. 현재 탭을 유지했습니다. 미확인 탭은 브라우저 탭 목록에서 확인하세요.`;
+        bulk = undefined;
+        render();
+      }, 1400);
+    });
   }
   function onMessage({ data }) {
     if (!data || typeof data.id !== "string" || (data.target && data.target !== id)) return;
@@ -88,6 +133,20 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
         Number.isFinite(data.started)) {
       peers.set(data.id, data.started);
       render();
+    }
+    if (data.type === "close-request" && data.target === id && data.id !== id && !bulk &&
+        typeof data.value?.token === "string" && data.value.token.startsWith(data.id + ":") &&
+        Number.isFinite(data.value.expires) && Date.now() <= data.value.expires) {
+      byId("closing").textContent = "다른 실증 탭의 요청으로 닫기를 시도했습니다.";
+      window.close();
+      setTimeout(() => {
+        byId("closing").textContent = "닫기 실패 · 브라우저 탭 목록에서 직접 닫아 주세요.";
+        send("close-failed", data.id, data.value.token);
+      }, 400);
+    }
+    if (data.type === "close-failed" && data.target === id && bulk?.token &&
+        data.value === bulk.token && bulk.targets.has(data.id)) {
+      bulk.targets.set(data.id, "failed");
     }
     if (data.type === "leave") { peers.delete(data.id); render(); }
     if (data.type === "closing") byId("closing").textContent = data.value;
@@ -100,6 +159,7 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
       : "요청 전달됨 · 전면 전환은 확인되지 않았습니다.";
   }
   byId("check").onclick = () => check();
+  byId("close-others").onclick = requestOtherTabsClose;
   byId("focus").onclick = () => {
     byId("switching").textContent = "전환 요청 전송 · 응답 대기";
     send("focus", peers.keys().next().value);
@@ -117,6 +177,10 @@ button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0
     clearTimeout(timer);
     clearInterval(poll);
     accepting = false;
+    if (bulk && !bulk.token) {
+      bulk = undefined;
+      byId("bulk-result").textContent = "탭 확인이 중단됐습니다. 다시 시도하세요.";
+    }
   }
   function visibleChecks(allowAuto) {
     pauseChecks();
