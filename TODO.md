@@ -1,5 +1,7 @@
 # 다음 작업
 
+- 실제 V0.2 테스트 주소에서 Samsung Internet·Android Chrome·iOS Safari 각각 동일 앨범 NFC 반복 접속, 기존 탭 재생 유지, 다른 앨범 보호와 편집 후 최신 내용 반영을 검수한다. Chrome 및 Safari의 수정 탭 감지 실기기 검증은 Level 0이다.
+
 - 배포된 독립 실증의 Samsung Internet 앱 종료 후 누적을 미해결 과제로 추적한다. 향후 필요 시 브라우저별 모듈 교체와 Chrome 우선 실행 대안을 별도로 검토한다. Samsung Internet의 표시 수와 실제 탭 수를 비교하며 일괄 닫기 요청 결과를 실제 탭 목록과 대조한다. 또한 세 브라우저에서 홈 이동·최근 앱에서 종료·강제 종료를 구분해 NFC 재접촉을 확인한다.
 
 1. Android·iOS에서 NFC 반복 접속 후 다운로드 폴더에 새 파일이 생기는지 확인한다.

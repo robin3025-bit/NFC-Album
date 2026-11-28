@@ -6,7 +6,7 @@ const files = new Map([
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css"]],
   ["/themes.json", ["themes.json", "application/json"]],
-  ...["app", "player", "drive", "config"].map(name => [`/${name}.js`, [`${name}.js`, "text/javascript"]]),
+  ...["app", "player", "drive", "config", "tab-control"].map(name => [`/${name}.js`, [`${name}.js`, "text/javascript"]]),
 ]);
 const port = Number(process.argv[2] || 8765);
 createServer(async (request, response) => {

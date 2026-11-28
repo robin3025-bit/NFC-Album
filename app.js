@@ -1,5 +1,6 @@
 import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js";
 import * as drive from "./drive.js";
+import { coordinateAlbumTabs } from "./tab-control.js";
 
 const get = id => document.getElementById(id);
 const status = message => { get("status").textContent = message; };
@@ -32,6 +33,7 @@ if (query.has("album")) {
   document.body.classList.add("viewer");
   get("header").hidden = true;
   const file = { id: query.get("album"), resourceKey: query.get("rk") };
+  coordinateAlbumTabs(file.id);
   preview.hidden = true;
   async function openViewer() {
     status("앨범을 불러오는 중입니다.");

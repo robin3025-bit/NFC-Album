@@ -19,6 +19,8 @@
 
 ## NFC 탭 제어 독립 실증
 
+- 앨범 감상에 앨범 ID별 탭 조정 모듈을 적용했다. Edge 기본 검수(Level 1)에서 동일 앨범의 페이지가 연 중복 탭 닫기, 독립 탭 닫기 실패 시 유지, 다른 앨범 및 첫 접속 보호를 확인했다. 최신 콘텐츠 편집 후 재접속과 재생 중 실기기 회귀는 미검증이다. Samsung Internet, Android Chrome, iOS Safari 수정본 실기기 검증은 각각 Level 0이다.
+
 - 미해결. Samsung Internet에서 앱 종료 후 NFC 재접촉 시 탭이 누적된다. 사용자 관찰은 Level 1이며, 일괄 닫기로 해당 조건을 해결할 수 있는지는 Level 0이다.
 
 - 테스트 배포 `96b13f2`의 [별도 HTTPS 경로](https://robin3025-bit.github.io/NFC-Album-v02-test/nfc-tabs/)에서 브라우저·OS, 탭 ID, 응답 탭 수, 전환·재사용·닫기 결과를 확인할 수 있다. 자동 닫기 시험은 `?auto=1`에서만 시도한다. HTTPS Edge 기본 검수(Level 1)에서 탭 감지, 전환 응답, 이름 있는 탭 재사용과 자동 닫기를 확인했다. 탐색 이력이 있는 독립 탭에서는 자동 닫기가 차단됐다.
