@@ -37,16 +37,13 @@ async function request(url, options = {}, authenticated = true) {
     session = undefined;
     throw new Error("Google 연결이 만료되었습니다. 계정을 다시 연결하세요.");
   }
-  if (!authenticated) {
-    const { error } = await response.json().catch(() => ({}));
-    const details = Array.isArray(error?.details) ? error.details : [];
-    const reasons = [details.find(detail => detail?.reason)?.reason, error?.errors?.[0]?.reason, error?.status];
-    const reason = reasons.find(value => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(value));
-    throw new Error(`Drive 요청이 거부되었습니다 (HTTP ${response.status}${reason ? " · " + reason : ""}).`);
-  }
-  if (response.status === 403) throw new Error("Drive 접근이 거부되었습니다. 계정 및 파일 공유 권한을 확인하세요.");
-  if (response.status === 404) throw new Error("Drive 파일을 찾을 수 없습니다. 링크와 공유 상태를 확인하세요.");
-  throw new Error(`Drive 요청에 실패했습니다 (${response.status}). 잠시 후 다시 시도하세요.`);
+  const { error } = await response.json().catch(() => ({})) ?? {};
+  const details = Array.isArray(error?.details) ? error.details : [];
+  const reasons = [details.find(detail => detail?.reason)?.reason, error?.errors?.[0]?.reason, error?.status];
+  const reason = reasons.find(value => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(value));
+  const failure = new Error(`Drive 요청에 실패했습니다 (HTTP ${response.status}${reason ? " · " + reason : ""}).`);
+  failure.status = response.status;
+  throw failure;
 }
 export async function connect() {
   if (!configured) throw new Error("Google 연결 설정이 비어 있습니다. 로컬 미리보기를 사용할 수 있습니다.");
@@ -88,27 +85,41 @@ export async function listAlbums() {
   } while (pageToken);
   return files;
 }
-async function saveBlob(blob, metadata, id) {
+async function saveBlob(blob, metadata, existing) {
   const boundary = "album-" + crypto.randomUUID();
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
     `--${boundary}\r\nContent-Type: ${blob.type || "application/octet-stream"}\r\n\r\n`, blob,
     `\r\n--${boundary}--\r\n`,
   ]);
-  const path = id ? "/files/" + id : "/files";
+  const path = existing ? "/files/" + existing.id : "/files";
   return (await request(upload + path + "?uploadType=multipart&fields=id,resourceKey", {
-    method: id ? "PATCH" : "POST", body, headers: { "Content-Type": "multipart/related; boundary=" + boundary },
+    method: existing ? "PATCH" : "POST", body,
+    headers: { "Content-Type": "multipart/related; boundary=" + boundary, ...(existing ? mediaHeaders(existing) : {}) },
   })).json();
 }
+function permissionUrl(file) {
+  if (!validId(file.id)) throw new Error("Drive 파일 ID가 올바르지 않습니다.");
+  return new URL(api + "/files/" + file.id + "/permissions");
+}
+export async function hasLinkSharing(file) {
+  const url = permissionUrl(file);
+  url.searchParams.set("fields", "nextPageToken,permissions(type,role,deleted)");
+  do {
+    const { permissions, nextPageToken } = await (await request(url, {
+      headers: mediaHeaders(file), cache: "no-store",
+    })).json();
+    if (permissions?.some(permission => permission.type === "anyone" && !permission.deleted)) return true;
+    if (!nextPageToken) return false;
+    url.searchParams.set("pageToken", nextPageToken);
+  } while (true);
+}
 async function share(file) {
-  const url = api + "/files/" + file.id + "/permissions";
-  const { permissions } = await (await request(url + "?fields=permissions(type,role)")).json();
-  if (!permissions.some(permission => permission.type === "anyone" && permission.role === "reader")) {
-    await request(url, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "anyone", role: "reader", allowFileDiscovery: false }),
-    });
-  }
+  if (await hasLinkSharing(file)) return;
+  await request(permissionUrl(file), {
+    method: "POST", headers: { "Content-Type": "application/json", ...mediaHeaders(file) },
+    body: JSON.stringify({ type: "anyone", role: "reader", allowFileDiscovery: false }),
+  });
 }
 function normalize(data) {
   const validItem = item => item && validId(item.id) && (!item.resourceKey || validId(item.resourceKey));
@@ -156,25 +167,37 @@ export async function loadViewerMedia(file, signal, progress) {
   }
   return new Blob(chunks, { type: response.headers.get("Content-Type") ?? "" });
 }
-export async function loadEditorMedia(file) {
-  const response = await request(mediaUrl(file, true), { headers: mediaHeaders(file) });
-  return URL.createObjectURL(await response.blob());
+export async function loadEditorMediaBlob(file, signal) {
+  try {
+    const response = await request(mediaUrl(file, true), { headers: mediaHeaders(file), signal });
+    return await response.blob();
+  } catch (error) {
+    if (!hasPublicKey() || ![403, 404].includes(error.status)) throw error;
+    return loadViewerMedia(file, signal);
+  }
 }
-export async function saveAlbum(album, identity, progress) {
-  if (!identity.folderId) {
+export async function loadEditorMedia(file) {
+  return URL.createObjectURL(await loadEditorMediaBlob(file));
+}
+export async function saveAlbum(album, identity, progress, consent = false) {
+  const items = [...album.tracks, ...album.photos].filter(item => item.file);
+  const publicLink = identity.id ? await hasLinkSharing(identity) : true;
+  if ((!identity.id || (publicLink && items.some(item => !item.shared))) && !consent) {
+    throw new Error("새로 공개할 파일의 링크 공유에 동의해 주세요.");
+  }
+  if (!identity.folderId && (!identity.id || items.some(item => !item.id))) {
     const folder = await request(api + "/files?fields=id", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "NFC 앨범 · " + album.title, mimeType: "application/vnd.google-apps.folder" }),
     });
     identity.folderId = (await folder.json()).id;
   }
-  for (const item of [...album.tracks, ...album.photos]) {
-    if (!item.file) continue;
+  for (const item of items) {
     if (!item.id) {
       progress(item.file.name + " 업로드 중");
       Object.assign(item, await saveBlob(item.file, { name: item.file.name, parents: [identity.folderId] }));
     }
-    if (!item.shared) {
+    if (publicLink && !item.shared) {
       await share(item);
       item.shared = true;
     }
@@ -196,10 +219,19 @@ export async function saveAlbum(album, identity, progress) {
   const name = album.title + ".album.json";
   const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
   const metadata = { name, appProperties: marker };
-  if (!identity.id) metadata.parents = [identity.folderId];
-  if (identity.id) await share(identity);
-  Object.assign(identity, await saveBlob(blob, metadata, identity.id));
-  if (metadata.parents) await share(identity);
+  if (identity.id) {
+    await saveBlob(blob, metadata, identity);
+  } else {
+    if (!identity.pendingManifest) {
+      identity.pendingManifest = await saveBlob(blob, { ...metadata, parents: [identity.folderId] });
+    } else {
+      await saveBlob(blob, metadata, identity.pendingManifest);
+    }
+    await share(identity.pendingManifest);
+    Object.assign(identity, identity.pendingManifest);
+    delete identity.pendingManifest;
+  }
+  identity.publicLink = publicLink;
   return identity;
 }
 export function albumLink({ id, resourceKey }) {

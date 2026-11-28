@@ -12,22 +12,14 @@ preview.hidden = false;
 
 
 async function withEditorSources(album) {
-  const created = [];
-  async function resolve(item) {
-    const src = !drive.hasPublicKey() ? await drive.loadEditorMedia(item) : drive.mediaUrl(item).href;
-    if (src.startsWith("blob:")) created.push(src);
-    return { ...item, src };
-  }
-  try {
-    const results = await Promise.allSettled([...album.tracks, ...album.photos].map(resolve));
-    const failed = results.find(result => result.status === "rejected");
-    if (failed) throw failed.reason;
-    const items = results.map(result => result.value);
-    return { ...album, tracks: items.slice(0, album.tracks.length), photos: items.slice(album.tracks.length) };
-  } catch (error) {
-    created.forEach(src => URL.revokeObjectURL(src));
-    throw error;
-  }
+  const tracks = album.tracks.map(item => ({
+    ...item, src: drive.mediaUrl(item, true).href, load: signal => drive.loadEditorMediaBlob(item, signal),
+  }));
+  const photos = await Promise.all(album.photos.map(async item => {
+    try { return { ...item, src: await drive.loadEditorMedia(item) }; }
+    catch (error) { return { ...item, mediaError: error.message }; }
+  }));
+  return { ...album, tracks, photos };
 }
 if (query.has("album")) {
   document.body.classList.add("viewer");
@@ -93,7 +85,20 @@ function setupEditor(categories) {
     updatePlayer(album);
     renderThemePicker();
   }
-  function changed() { dirty = true; renderPreview(); }
+  function syncSaveUI() {
+    const existing = Boolean(identity.id);
+    save.textContent = existing ? "수정 내용 저장" : "저장 및 감상 페이지 생성";
+    get("existing-share").hidden = !existing;
+    get("existing-share").textContent = identity.publicLink
+      ? "기존 링크 공유 설정을 유지합니다."
+      : "현재 링크 공개가 꺼져 있습니다. 기존 공유 설정을 유지합니다.";
+    const addsFiles = [...album.tracks, ...album.photos].some(item => item.file && !item.shared);
+    get("share-label").hidden = existing && (!identity.publicLink || !addsFiles);
+    get("share-text").textContent = existing
+      ? "이 앨범에 새로 추가한 파일을 링크로 감상할 수 있도록 공유합니다."
+      : "이 앨범의 제목, 사진, 음악을 링크가 있는 누구나 볼 수 있도록 공유합니다.";
+  }
+  function changed() { dirty = true; renderPreview(); syncSaveUI(); }
   function release(item) { if (item.src?.startsWith("blob:")) URL.revokeObjectURL(item.src); }
   function reset(next, file = {}) {
     const old = album;
@@ -101,6 +106,7 @@ function setupEditor(categories) {
     get("editor-heading").textContent = identity.id ? "앨범 수정" : "새 앨범 만들기";
     get("title").value = album.title;
     get("share").checked = false;
+    syncSaveUI();
     renderFiles("tracks");
     renderFiles("photos");
     renderPreview();
@@ -122,7 +128,8 @@ function setupEditor(categories) {
         row.append(title);
       } else {
         const img = document.createElement("img"), name = document.createElement("span");
-        img.className = "mini"; img.alt = ""; img.src = item.src;
+        img.className = "mini"; img.alt = ""; if (item.src) img.src = item.src;
+        if (item.mediaError) img.title = item.mediaError;
         name.className = "filename"; name.textContent = item.file?.name ?? `사진 ${index + 1}`;
         row.append(img, name);
       }
@@ -345,7 +352,8 @@ function setupEditor(categories) {
     if (!file) return;
     controls(true);
     try {
-      reset(await withEditorSources(await drive.loadAlbum(file, true)), { ...file, folderId: file.parents?.[0] });
+      const [data, publicLink] = await Promise.all([drive.loadAlbum(file, true), drive.hasLinkSharing(file)]);
+      reset(await withEditorSources(data), { ...file, publicLink, folderId: file.parents?.[0] });
       showScreen(false);
       status("앨범을 열었습니다.");
     }
@@ -373,11 +381,13 @@ function setupEditor(categories) {
       status(identity.id ? "앨범 제목과 미디어를 추가하세요." : "앨범 제목과 음악 및 사진을 각각 추가하세요.");
       return;
     }
-    if (!get("share").checked) { status("저장하기 전에 이 앨범 파일의 링크 공유를 확인하세요."); return; }
     controls(true);
     try {
-      await drive.saveAlbum({ ...album, title: album.title.trim() }, identity, status);
+      await drive.saveAlbum({ ...album, title: album.title.trim() }, identity, status, get("share").checked);
       dirty = false;
+      get("editor-heading").textContent = "앨범 수정";
+      get("share").checked = false;
+      syncSaveUI();
       showLink();
       status("Google Drive에 저장했습니다. 감상 주소를 확인하세요.");
       try { await refresh(); }
