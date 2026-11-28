@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFC 탭 제어 실증</title>
+<style>
+body{max-width:34rem;margin:2rem auto;padding:0 1rem;font:1rem/1.55 system-ui;color:#172033;background:#f7f9fc}
+button{padding:.65rem .85rem;margin:.25rem;font:inherit} section{margin:1.2rem 0;padding:1rem;background:white;border:1px solid #d7dfeb;border-radius:.5rem}
+</style>
+<main>
+<h1>NFC 탭 제어 실증</h1>
+<p>같은 주소를 다른 탭에서 열어 중복 감지와 창 닫기 동작을 비교합니다. NFC 태그가 새 탭을 열기 전의 동작은 기기와 브라우저가 결정합니다.</p>
+<section>
+<h2>같은 브라우저의 탭</h2>
+<p id="status" role="status">다른 탭의 응답을 확인하는 중입니다.</p>
+<button id="check" type="button">다른 탭 확인</button>
+<button id="focus" type="button" disabled>다른 탭에 전환 요청</button>
+<button id="close" type="button" disabled>현재 중복 탭 닫기</button>
+<p id="result" role="status"></p>
+</section>
+<section>
+<h2>페이지에서 연 탭 비교</h2>
+<button id="named" type="button">이름 있는 테스트 탭 열기</button>
+<p>이 버튼을 두 번 눌러 탭 수를 비교합니다. 태그나 주소창에서 독립적으로 연 탭과는 별도 시험입니다.</p>
+</section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const status = byId("status"), result = byId("result");
+  const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+  let peer, timer;
+  let channel;
+  try { channel = new BroadcastChannel("nfc-album-tab-experiment-v1"); } catch {}
+  function send(type, target) { channel.postMessage({ type, source: id, target }); }
+  function setPeer(value) {
+    peer = value;
+    byId("focus").disabled = byId("close").disabled = !peer;
+    status.textContent = peer ? "다른 테스트 탭의 응답을 받았습니다." : "다른 탭을 확인하는 중입니다.";
+  }
+  function check() {
+    clearTimeout(timer);
+    setPeer(undefined);
+    if (!channel) {
+      status.textContent = "이 브라우저에서는 탭 간 신호를 사용할 수 없습니다. 탭 목록에서 직접 확인하세요.";
+      return;
+    }
+    send("probe");
+    timer = setTimeout(() => {
+      if (!peer) status.textContent = "응답이 없습니다. 다른 탭이 백그라운드에서 일시 중지됐을 수 있습니다.";
+    }, 900);
+  }
+  if (channel) channel.onmessage = ({ data }) => {
+    if (!data || typeof data.source !== "string" || (data.target && data.target !== id)) return;
+    if (data.type === "probe") { setPeer(data.source); send("ack", data.source); }
+    if (data.type === "ack") setPeer(data.source);
+    if (data.type === "focus") {
+      window.focus();
+      send("focus-ack", data.source);
+    }
+    if (data.type === "focus-ack") result.textContent = "전환 요청이 전달됐습니다. 실제 전환 여부는 화면에서 확인하세요.";
+  };
+  byId("check").onclick = check;
+  byId("focus").onclick = () => {
+    if (!peer) return;
+    result.textContent = "전환 요청을 보냈습니다.";
+    send("focus", peer);
+  };
+  byId("close").onclick = () => {
+    if (!peer) return;
+    window.close();
+    setTimeout(() => {
+      result.textContent = "탭이 열려 있으면 브라우저 탭 목록에서 닫아 주세요.";
+    }, 300);
+  };
+  byId("named").onclick = () => {
+    if (!window.open(location.href, "nfc_tab_experiment_controlled")) {
+      result.textContent = "브라우저가 새 탭 열기를 허용하지 않았습니다.";
+    }
+  };
+  window.addEventListener("pageshow", check);
+</script>
+</html>
