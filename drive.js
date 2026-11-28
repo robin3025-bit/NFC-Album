@@ -5,18 +5,17 @@ const upload = "https://www.googleapis.com/upload/drive/v3";
 const scope = "https://www.googleapis.com/auth/drive.file";
 const marker = { studio: "personal-music-album-v02" };
 const validId = value => typeof value === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(value);
-let session, account, publicKey = browserKey;
+let session, account;
 
 export const configured = Boolean(clientId);
-export const hasPublicKey = () => Boolean(publicKey);
-export function setPublicKey(key) { publicKey = key.trim(); }
+export const hasPublicKey = () => Boolean(browserKey);
 export const connected = () => !!session && Date.now() < session.expires;
 export function mediaUrl(file, authenticated = false) {
   if (!validId(file.id)) throw new Error("Drive 파일 ID가 올바르지 않습니다.");
   const url = new URL(`${api}/files/${file.id}`);
   url.searchParams.set("alt", "media");
   if (!authenticated) {
-    url.searchParams.set("key", publicKey);
+    url.searchParams.set("key", browserKey);
     if (validId(file.resourceKey)) url.searchParams.set("resourceKey", file.resourceKey);
   }
   return url;
@@ -27,11 +26,24 @@ async function request(url, options = {}, authenticated = true) {
     if (!connected()) throw new Error("Google 계정을 다시 연결한 뒤 시도하세요.");
     headers.set("Authorization", "Bearer " + session.token);
   }
-  const response = await fetch(url, { ...options, headers });
+  let response;
+  try {
+    response = await fetch(url, { ...options, headers, ...(authenticated ? {} : { credentials: "omit" }) });
+  } catch (error) {
+    if (authenticated || error.name === "AbortError") throw error;
+    throw new Error("Drive 연결에 실패했습니다 (NETWORK).");
+  }
   if (response.ok) return response;
   if (response.status === 401 && authenticated) {
     session = undefined;
     throw new Error("Google 연결이 만료되었습니다. 계정을 다시 연결하세요.");
+  }
+  if (!authenticated) {
+    const { error } = await response.json().catch(() => ({}));
+    const details = Array.isArray(error?.details) ? error.details : [];
+    const reasons = [details.find(detail => detail?.reason)?.reason, error?.errors?.[0]?.reason, error?.status];
+    const reason = reasons.find(value => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(value));
+    throw new Error(`Drive 요청이 거부되었습니다 (HTTP ${response.status}${reason ? " · " + reason : ""}).`);
   }
   if (response.status === 403) throw new Error("Drive 접근이 거부되었습니다. 계정 및 파일 공유 권한을 확인하세요.");
   if (response.status === 404) throw new Error("Drive 파일을 찾을 수 없습니다. 링크와 공유 상태를 확인하세요.");
@@ -121,9 +133,13 @@ function mediaHeaders(file) {
   return validId(file.resourceKey) ? { "X-Goog-Drive-Resource-Keys": file.id + "/" + file.resourceKey } : {};
 }
 export async function loadAlbum(file, authenticated = false) {
-  if (!authenticated && !hasPublicKey()) throw new Error("Drive API 키를 입력하세요.");
+  if (!authenticated && !hasPublicKey()) throw new Error("감상 페이지의 Drive 설정을 확인해 주세요 (VIEWER_CONFIG).");
   const response = await request(mediaUrl(file, authenticated), { cache: "no-store", headers: mediaHeaders(file) }, authenticated);
   return normalize(await response.json());
+}
+export async function loadViewerMedia(file, signal) {
+  const response = await request(mediaUrl(file), { headers: mediaHeaders(file), cache: "no-store", signal }, false);
+  return response.blob();
 }
 export async function loadEditorMedia(file) {
   const response = await request(mediaUrl(file, true), { headers: mediaHeaders(file) });

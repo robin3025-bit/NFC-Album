@@ -11,22 +11,19 @@ preview.hidden = false;
 const defaultTheme = categories.values().next().value?.ids[0] ?? "dark";
 const blank = () => ({ title: "", theme: defaultTheme, tracks: [], photos: [] });
 
-async function withSources(album, editor = false) {
+async function withEditorSources(album) {
   const created = [];
   async function resolve(item) {
-    const src = editor && !drive.hasPublicKey() ? await drive.loadEditorMedia(item) : drive.mediaUrl(item).href;
+    const src = !drive.hasPublicKey() ? await drive.loadEditorMedia(item) : drive.mediaUrl(item).href;
     if (src.startsWith("blob:")) created.push(src);
     return { ...item, src };
   }
   try {
-    const groups = [album.tracks, album.photos, editor ? [] : (album.legacyVideos ?? [])];
-    const results = await Promise.allSettled(groups.flat().map(resolve));
+    const results = await Promise.allSettled([...album.tracks, ...album.photos].map(resolve));
     const failed = results.find(result => result.status === "rejected");
     if (failed) throw failed.reason;
     const items = results.map(result => result.value);
-    const end = groups[0].length + groups[1].length;
-    return { ...album, tracks: items.slice(0, groups[0].length), photos: items.slice(groups[0].length, end),
-      legacyVideos: editor ? album.legacyVideos : items.slice(end) };
+    return { ...album, tracks: items.slice(0, album.tracks.length), photos: items.slice(album.tracks.length) };
   } catch (error) {
     created.forEach(src => URL.revokeObjectURL(src));
     throw error;
@@ -36,41 +33,29 @@ if (query.has("album")) {
   document.body.classList.add("viewer");
   get("header").hidden = true;
   const file = { id: query.get("album"), resourceKey: query.get("rk") };
-  const keyForm = get("viewer-key");
+  preview.hidden = true;
   async function openViewer() {
     status("앨범을 불러오는 중입니다.");
     try {
-      const album = await withSources(await drive.loadAlbum(file));
-      updatePlayer(album);
-      for (const item of album.legacyVideos) {
+      const album = await drive.loadAlbum(file);
+      const inline = item => ({ ...item, src: item.id, load: signal => drive.loadViewerMedia(item, signal) });
+      updatePlayer({ ...album, tracks: album.tracks.map(inline), photos: album.photos.map(inline) });
+      for (const item of album.legacyVideos ?? []) {
         const video = document.createElement("video");
         video.className = "legacy-video"; video.controls = true; video.preload = "metadata";
-        video.src = item.src;
+        video.src = drive.mediaUrl(item).href;
         video.setAttribute("aria-label", item.name || "기존 앨범 영상");
         get("player").append(video);
       }
       preview.hidden = false;
-      keyForm.hidden = true;
-      get("key").value = "";
       document.title = album.title + " · 나만의 음악 앨범";
       status("");
     } catch (error) {
       preview.hidden = true;
-      keyForm.hidden = false;
       status(error.message);
     }
   }
-  preview.hidden = true;
-  keyForm.hidden = drive.hasPublicKey();
-  keyForm.onsubmit = async event => {
-    event.preventDefault();
-    if (!get("key").value.trim()) return;
-    const button = keyForm.querySelector("button");
-    button.disabled = true;
-    drive.setPublicKey(get("key").value);
-    try { await openViewer(); } finally { button.disabled = false; }
-  };
-  if (drive.hasPublicKey()) void openViewer();
+  void openViewer();
 } else {
   setupEditor();
 }
@@ -238,7 +223,7 @@ function setupEditor() {
     if (!file) return;
     controls(true);
     try {
-      reset(await withSources(await drive.loadAlbum(file, true), true), { ...file, folderId: file.parents?.[0] });
+      reset(await withEditorSources(await drive.loadAlbum(file, true)), { ...file, folderId: file.parents?.[0] });
       status("앨범을 열었습니다.");
     }
     catch (error) { status(error.message); }
@@ -285,5 +270,4 @@ function setupEditor() {
   renderPreview();
   controls(false);
   if (!drive.configured) get("login").textContent = "Google 연결 설정 필요";
-  get("viewer-key").hidden = true;
 }

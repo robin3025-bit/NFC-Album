@@ -56,6 +56,30 @@ export function applyTheme(element, id) {
   element.dataset.theme = themes.has(id) ? id : "dark";
 }
 const clock = seconds => Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
+function mediaSlot() {
+  let request, objectUrl;
+  function clear() {
+    request?.abort();
+    request = undefined;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = undefined;
+  }
+  return {
+    clear,
+    async load(item) {
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const blob = await item.load(controller.signal);
+        if (request !== controller) return undefined;
+        objectUrl = URL.createObjectURL(blob);
+        return objectUrl;
+      } catch (error) {
+        if (request === controller) throw error;
+      }
+    },
+  };
+}
 export function mountPlayer(root) {
   root.className = "player";
   root.innerHTML = `<h1></h1><div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
@@ -70,37 +94,73 @@ export function mountPlayer(root) {
   const [elapsed, duration] = root.querySelectorAll(".time span");
   const audio = find("audio"), img = find("img"), seek = find(".seek"), error = find(".player-error");
   let album = {tracks: [], photos: []}, track = 0, photo = 0, trackSrc, photoSrc;
+  const photoMedia = mediaSlot(), trackMedia = mediaSlot();
+  let trackLoad;
   function notice(message) { error.textContent = message; error.hidden = !message; }
   async function play() {
+    const selected = trackSrc, pending = trackLoad;
+    if (pending && !await pending) return;
+    if (trackSrc !== selected || !audio.hasAttribute("src")) return;
     try { await audio.play(); }
-    catch (e) { if (e.name !== "AbortError") notice("음악을 재생할 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); }
+    catch (e) { if (trackSrc === selected && e.name !== "AbortError") notice("음악을 재생할 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); }
   }
   function showPhoto() {
     const item = album.photos[photo];
-    img.hidden = !item;
-    find(".placeholder").hidden = !!item;
-    if (item) {
-      img.alt = `앨범 사진 ${photo + 1}`;
+    const indicator = find(".photo-controls span");
+    if (!item?.load || photoSrc !== item.src) {
+      photoMedia.clear();
+      photoSrc = item?.src;
+      img.hidden = !item || Boolean(item.load);
+      find(".placeholder").hidden = !img.hidden;
       img.onerror = () => { img.hidden = true; find(".placeholder").hidden = false; };
-      if (img.getAttribute("src") !== item.src) img.src = item.src;
-    } else img.removeAttribute("src");
-    photoSrc = item?.src;
+      if (!item || item.load) img.removeAttribute("src");
+      if (item) {
+        img.alt = `앨범 사진 ${photo + 1}`;
+        if (item.load) {
+          photoMedia.load(item).then(src => {
+            if (!src) return;
+            img.src = src;
+            img.hidden = false;
+            find(".placeholder").hidden = true;
+          }).catch(error => { if (photoSrc === item.src) indicator.textContent = error.message; });
+        } else if (img.getAttribute("src") !== item.src) img.src = item.src;
+      }
+    }
     backPhoto.disabled = forwardPhoto.disabled = album.photos.length < 2;
-    find(".photo-controls span").textContent = item ? `${photo + 1} / ${album.photos.length}` : "사진 없음";
+    indicator.textContent = item ? `${photo + 1} / ${album.photos.length}` : "사진 없음";
   }
   function showTrack() {
     const song = album.tracks[track];
     find("h2").textContent = song?.title || (song ? "제목 없는 곡" : "등록된 음악이 없습니다");
     if (song?.src !== trackSrc) {
       notice("");
-      if (song) audio.src = song.src;
-      else { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+      trackMedia.clear();
+      trackLoad = undefined;
       trackSrc = song?.src;
+      if (song && !song.load) audio.src = song.src;
+      else {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (song?.load) {
+        toggle.disabled = true;
+        trackLoad = trackMedia.load(song).then(src => {
+          if (!src) return false;
+          audio.src = src;
+          trackLoad = undefined;
+          toggle.disabled = false;
+          return true;
+        }).catch(error => {
+          if (trackSrc === song.src) notice(error.message);
+          return false;
+        });
+      }
       seek.disabled = true;
       seek.value = 0;
       elapsed.textContent = duration.textContent = "0:00";
     }
-    toggle.disabled = !song;
+    toggle.disabled = !song || Boolean(trackLoad);
     previous.disabled = next.disabled = album.tracks.length < 2;
     find(".playlist").replaceChildren(...album.tracks.map((song, index) => {
       const li = document.createElement("li"), button = document.createElement("button");
@@ -126,7 +186,7 @@ export function mountPlayer(root) {
     audio.addEventListener(event, () => { toggle.textContent = audio.paused || audio.ended ? "재생" : "일시정지"; });
   }
   audio.onended = () => { if (track + 1 < album.tracks.length) selectTrack(track + 1, true); };
-  audio.onerror = () => { if (trackSrc) notice("음악을 불러올 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); };
+  audio.onerror = () => { if (audio.hasAttribute("src")) notice("음악을 불러올 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); };
   const syncTime = () => {
     seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
     seek.max = seek.disabled ? 1 : audio.duration;

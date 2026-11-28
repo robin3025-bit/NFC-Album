@@ -47,7 +47,6 @@ input:not([type=checkbox],[type=range],[type=file]),select{width:100%;min-width:
 .playlist button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}
 .playlist button[aria-current=true]{border-color:var(--accent);font-weight:700}
 .player-error{margin:8px 0;font-size:.875rem}
-#viewer-key{max-width:440px;margin:0 auto 24px;padding:0 18px}
 .limits{margin-top:7px;color:#536271;font-size:.875rem}
 .legacy-video{display:block;margin:12px 0 0;width:100%}
 body.viewer main{display:block;max-width:476px}body.viewer .preview-label{display:none}
