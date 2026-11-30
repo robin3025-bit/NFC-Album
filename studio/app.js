@@ -254,7 +254,9 @@ function themePicker() {
   const designs = group?.designs || [];
   const current = designs.findIndex(design => design.id === state.themeId);
   if (current < 0) {
-    const message = state.themeId ? '저장된 디자인이 현재 카탈로그에 없습니다.' : '선택할 수 있는 디자인이 없습니다.';
+    const archived = themesById.get(state.themeId);
+    const message = archived?.archived ? `${archived.name} · 기존 적용 디자인. 새 디자인을 고르기 전까지 유지됩니다.`
+      : state.themeId ? '저장된 디자인이 현재 카탈로그에 없습니다.' : '선택할 수 있는 디자인이 없습니다.';
     return `<p class="hint theme-unavailable">${message}
       ${designs.length ? ' 아래에서 사용할 디자인을 선택할 수 있습니다.' : themeCategories.length ? ' 새 디자인을 적용하려면 테마 카테고리를 선택하세요.' : ''}
     </p>
@@ -302,7 +304,7 @@ function bindDesign() {
   const picker = $('#theme-picker');
   const selectDesign = (id, focusSelector) => {
     const design = themesById.get(id);
-    if (!design) return;
+    if (!design || design.archived) return;
     state.themeId = design.id;
     state.categoryId = design.categoryId;
     $('#theme-count').textContent = themeGroup().designs.length + '개';

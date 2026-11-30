@@ -1,4 +1,4 @@
-import "./studio/theme-data.js?v=portrait34";
+import "./studio/theme-data.js?v=finalthemes";
 
 const definitions = [
   ["dark", "클래식 다크", "#141414", "#343434", "#242424", "#fff", "#ddd", "#555", 12],
@@ -60,6 +60,7 @@ export async function loadThemes() {
         bg: baseColor, texture: "var(--studio-pattern, linear-gradient(transparent,transparent))",
         surface: baseColor, ink: textColor, accent: accentColor, frame: accentColor, radius: "16px", on: baseColor,
       } });
+      if (design.archived) continue;
       if (!categories.has(category.id)) categories.set(category.id, { name: category.name, ids: [] });
       categories.get(category.id).ids.push(design.id);
     }

@@ -1,5 +1,7 @@
-const themeCategories = studioThemeData.filter(category => category.designs.length > 0);
-const themesById = new Map(themeCategories.flatMap(category => (
+const themeCategories = studioThemeData.map(category => ({
+  ...category, designs: category.designs.filter(design => !design.archived)
+})).filter(category => category.designs.length > 0);
+const themesById = new Map(studioThemeData.flatMap(category => (
   category.designs.map(design => [design.id, { ...design, categoryId: category.id }])
 )));
 

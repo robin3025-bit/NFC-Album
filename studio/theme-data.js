@@ -170,11 +170,13 @@ const studioThemeAdditions = {
   nature: [
     ['nature-02', '온실 일기', '#173c33', '#f5ffe9', '#b5f4a4', 'canopy', 'arch', 'capsule', 'serif', 'feature'],
     ['nature-03', '모래와 물결', '#26424c', '#fff6dd', '#b7e9ff', 'waves', 'print', 'rail', 'grotesk', 'split'],
-    ['nature-04', '바다의 윤슬', '#193950', '#f1fcff', '#c5e5ef', 'nacre', 'shell', 'tide', 'serif', 'portrait']
+    ['nature-04', '바다의 윤슬', '#193950', '#f1fcff', '#c5e5ef', 'nacre', 'shell', 'tide', 'serif', 'portrait'],
+    ['nature-05', '사색의 정원', '#eee0c3', '#37271c', '#795536', 'herbarium', 'botanical', 'bronze', 'serif', 'portrait']
   ],
   future: [
     ['future-02', '오비탈 스테이션', '#171633', '#f5f0ff', '#c99bff', 'orbit', 'orbit', 'deck', 'mono', 'feature'],
-    ['future-03', '시그널 랩', '#082e34', '#e4fff8', '#78ffe0', 'grid', 'edge', 'rail', 'grotesk', 'split']
+    ['future-03', '시그널 랩', '#082e34', '#e4fff8', '#78ffe0', 'grid', 'edge', 'rail', 'grotesk', 'split'],
+    ['future-04', '사이버핑크의 밤', '#100f24', '#f7eeff', '#66f5ff', 'cyberpink', 'octagon', 'neon', 'grotesk', 'portrait']
   ],
   romance: [
     ['romance-02', '리본에 묶은 편지', '#642d42', '#fff3ef', '#ffbfcc', 'linen', 'print', 'capsule', 'serif', 'split'],
@@ -188,7 +190,8 @@ const studioThemeAdditions = {
   classic: [
     ['classic-02', '오페라 박스', '#391726', '#fff4d7', '#ffd28a', 'marquee', 'arch', 'deck', 'serif', 'feature'],
     ['classic-03', '백자 살롱', '#f0eadb', '#2b2420', '#72473e', 'linen', 'edge', 'rail', 'grotesk', 'split'],
-    ['classic-04', '한옥의 사계', '#f7efdd', '#34291f', '#9d362b', 'hanji', 'lattice', 'ink', 'serif', 'portrait']
+    ['classic-04', '한옥의 사계', '#f7efdd', '#34291f', '#9d362b', 'hanji', 'lattice', 'ink', 'serif', 'portrait'],
+    ['classic-05', '유리 온실', '#102b23', '#fff1cb', '#e5bd76', 'greenhouse', 'stainedglass', 'jewel', 'serif', 'portrait']
   ],
   art: [
     ['art-02', '콜라주 아틀리에', '#45316a', '#fff5e6', '#ffca80', 'collage', 'print', 'deck', 'grotesk', 'split'],
@@ -201,13 +204,16 @@ const studioThemeAdditions = {
   ],
   season: [
     ['season-02', '초여름 소풍', '#32452e', '#fffbe5', '#e7f783', 'canopy', 'orbit', 'deck', 'grotesk', 'split'],
-    ['season-03', '첫눈 극장', '#263b63', '#eff6ff', '#a5d9ff', 'halftone', 'arch', 'rail', 'serif', 'feature']
+    ['season-03', '첫눈 극장', '#263b63', '#eff6ff', '#a5d9ff', 'halftone', 'arch', 'rail', 'serif', 'feature'],
+    ['season-04', '겨울의 스노우볼', '#dcebf5', '#19364b', '#806332', 'snowfall', 'snowglobe', 'winter', 'serif', 'portrait']
   ]
 };
 
 for (const category of studioThemeData) {
   for (const [id, name, baseColor, textColor, accentColor, pattern, frame, player, font, layout] of studioThemeAdditions[category.id] || []) {
-    category.designs.push({ id, name, baseColor, textColor, accentColor, appearance: { pattern, frame, player, font, layout } });
+    // The original quantity-expansion variants remain renderable for saved albums and drafts.
+    const archived = /-0[23]$/.test(id);
+    category.designs.push({ id, name, baseColor, textColor, accentColor, archived, appearance: { pattern, frame, player, font, layout } });
   }
 }
 globalThis.nfcStudioThemeData = studioThemeData;
