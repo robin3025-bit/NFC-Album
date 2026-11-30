@@ -1,0 +1,11 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #182c43; background: #f2f7fd; }
+body { margin: 0; line-height: 1.7; }
+main { max-width: 52rem; margin: 0 auto; padding: 20px 16px 48px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
+article { padding: clamp(16px, 5vw, 38px); background: #fff; border: 1px solid #d4e2ef; border-radius: 16px; }
+h1 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.15rem; margin-top: 28px; }
+.version { color: #52677e; margin-top: 5px; }
+a { color: #184f8c; }
+li + li { margin-top: 8px; }
+code, article { overflow-wrap: anywhere; }

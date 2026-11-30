@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NFC-Album · 개인정보처리방침</title><link rel="stylesheet" href="policy.css"></head><body><main><nav aria-label="정책 페이지"><a href="./">앨범 스튜디오</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">서비스 이용약관</a></nav><article><h1>개인정보처리방침</h1><p class="version">통합 테스트 버전 · 2026년 11월 30일 공개 준비본</p><p>NFC-Album은 사용자가 자신의 Google Drive에 음악 앨범을 만들고, 생성한 주소나 NFC 태그를 통해 앨범을 감상할 수 있게 하는 웹 앱입니다. 이 방침은 하늘색 앨범 스튜디오와 여기서 연결되는 감상 페이지에 적용됩니다.</p>
+<h2>1. 접근하는 정보와 사용 목적</h2>
+<ul>
+<li><strong>Google 연결</strong> — Google Identity Services에서 받은 단기 접근 토큰으로 Drive 요청을 승인합니다. Drive에서 계정 이메일 주소와 계정을 구분하는 권한 ID를 읽어 연결 계정을 식별하고 같은 탭에서 다른 계정의 작업과 섞이지 않도록 합니다. 이메일은 Google 재연결 시 계정 선택 힌트로 제공될 수 있습니다.</li>
+<li><strong>앨범 제작·수정</strong> — 파일별 권한인 <code>drive.file</code>로 앱이 만든 파일 및 앱에 허용된 파일에 접근합니다. 앨범 제목, 소개, 테마, 사진·음악, 곡 제목, 배열 순서, 관련 파일 ID와 리소스 키를 사용해 앨범을 만들고 다시 엽니다. 기기에서 고른 파일은 저장 요청 시 Google Drive로 전송됩니다.</li>
+<li><strong>공유·감상</strong> — 링크 공유 상태를 확인하고, 제작자가 동의하면 대상 앨범 정보 파일과 관련 미디어에 링크 읽기 권한을 설정합니다. 로그인하지 않은 감상자의 브라우저는 공유된 파일을 Google Drive에서 읽어 사진과 음원을 표시·재생합니다.</li>
+</ul>
+<h2>2. 저장 위치와 보유 기간</h2>
+<p>저장한 앨범과 미디어는 제작자 계정의 Google Drive에 남습니다. NFC-Album은 앨범 파일을 별도 운영 서버에 복제해 보관하지 않습니다. 접근 토큰과 연결 계정 정보는 페이지의 메모리에서 사용합니다. 새로고침하거나 탭을 닫으면 메모리의 연결 상태가 사라지며 Google 계정의 권한 승인이나 Drive 공유는 유지될 수 있습니다.</p>
+<p>신규 제작 초안은 제목, 소개, 선택 파일, 배열과 제작 단계 등을 현재 브라우저의 IndexedDB에 보관합니다. 완성 저장 또는 새 제작 확인 시 해당 초안을 삭제하도록 처리합니다. 브라우저의 사이트 데이터 삭제 기능으로도 초안을 제거할 수 있습니다. 시간에 따른 자체 만료는 적용하지 않습니다. 공용 기기에서 사이트 데이터를 지우면 복구할 수 없는 초안도 함께 삭제될 수 있습니다.</p>
+<h2>3. 공유와 외부 서비스</h2>
+<p>공유된 앨범은 감상 링크를 가진 누구나 Google 로그인 없이 열 수 있습니다. NFC 키링에는 감상 주소가 기록되며, 해당 주소는 복사하거나 전달할 수 있습니다. 기존 앨범 수정 시 기존 공유 상태를 유지하고, 공개 앨범에 새 파일을 추가할 때는 링크 공유 동의를 받습니다. 링크 공유에서 폴더 전체에 읽기 권한을 부여하지 않습니다.</p>
+<p>인증과 파일 처리에는 Google 서비스가, 웹페이지 제공에는 GitHub Pages가 사용됩니다. 외부 서비스에서 처리하는 정보와 보유 기간은 각 제공자의 정책을 따릅니다. NFC-Album은 Google 사용자 데이터를 판매하거나 광고 타기팅에 사용하지 않습니다. Google API로 받은 정보의 이용과 제공에는 Limited Use 요건을 따릅니다.</p>
+<p><a href="https://policies.google.com/privacy?hl=ko">Google 개인정보처리방침</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a> · <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a></p>
+<h2>4. 권한 철회, 공유 해제 및 삭제</h2>
+<ul>
+<li><a href="https://myaccount.google.com/connections">Google 계정의 연결 관리</a>에서 NFC-Album 접근 권한을 철회할 수 있습니다. 권한 철회 후에도 Drive에 이미 저장한 파일과 링크 공유는 남을 수 있습니다.</li>
+<li>공유를 중지하려면 Drive에서 앨범 정보 파일과 공유된 미디어 각각의 일반 액세스를 <strong>제한됨</strong>으로 변경하세요. 이미 전달된 주소나 복사본은 회수되지 않습니다.</li>
+<li>삭제하려면 Drive에서 해당 파일을 휴지통으로 옮기고 영구 삭제가 필요하면 휴지통에서 삭제하세요. 다른 앨범이 같은 파일을 참조하는지 먼저 확인하세요. 스튜디오에서 곡이나 사진을 목록에서 제외하는 작업은 앨범 참조를 바꾸며, 기존 파일이나 공유 권한은 Drive에 남을 수 있습니다.</li>
+</ul>
+<h2>5. 문의와 권리 행사</h2>
+<p>개인정보 열람, 정정, 삭제, 처리 정지에 관한 절차 안내나 일반 문의는 <a href="https://github.com/robin3025-bit/NFC-Album/issues/new">NFC-Album 프로젝트 문의 페이지</a>에서 요청할 수 있습니다. 공개 이슈에는 이름, 이메일, Drive 링크, NFC 주소, 앨범 파일을 올리지 마세요. 운영자 정보와 비공개 개인정보 문의 창구는 공개 운영 전에 확정해 안내할 예정입니다.</p></article></main></body></html>
