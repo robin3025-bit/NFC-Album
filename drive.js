@@ -127,6 +127,7 @@ function normalize(data) {
     const items = data.items.filter(validItem);
     return {
       title: typeof data.title === "string" ? data.title : "앨범", theme: data.theme ?? "dark", legacyFormat: true,
+      ...(typeof data.note === "string" ? { note: data.note } : {}),
       tracks: items.filter(item => item.type === "audio").map(item => ({ ...item, title: item.name })),
       photos: items.filter(item => item.type === "img"),
       legacyVideos: items.filter(item => item.type === "video"),
@@ -215,6 +216,7 @@ export async function saveAlbum(album, identity, progress, consent = false) {
     photos: album.photos.map(ref),
     ...(album.legacyVideos?.length ? { legacyVideos: album.legacyVideos.map(item => ({ ...ref(item), name: item.name })) } : {}),
   };
+  if (typeof album.note === "string") data.note = album.note;
   progress("앨범 정보 저장 중");
   const name = album.title + ".album.json";
   const blob = new Blob([JSON.stringify(data)], { type: "application/json" });

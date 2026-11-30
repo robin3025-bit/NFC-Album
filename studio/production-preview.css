@@ -1,0 +1,24 @@
+.player{padding:22px;border-radius:22px;background:var(--texture),var(--bg);color:var(--ink);min-width:0;box-shadow:0 12px 30px #16274124}
+.player.image-theme{background:var(--texture),var(--image) center / cover no-repeat,var(--bg)}
+.player h1{text-align:center;margin-bottom:18px;overflow-wrap:anywhere}
+.frame{display:grid;place-items:center;aspect-ratio:1/1;border:5px solid var(--frame);border-radius:var(--radius);background:var(--surface);overflow:hidden;position:relative}
+.frame img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}.placeholder{font-size:2.5rem}
+.photo-controls,.transport,.time{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.photo-controls{margin:8px 0 15px}
+.player button{color:var(--ink);background:var(--surface);border-color:var(--frame);border-radius:var(--radius)}
+.player button.accent{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+.player h2{overflow-wrap:anywhere}.time{font-variant-numeric:tabular-nums;font-size:.875rem}
+.seek{width:100%;margin:12px 0 0;accent-color:var(--accent)}
+.transport{justify-content:center;margin:12px 0 18px}
+.playlist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px}
+.playlist button{display:block;text-align:left;width:100%;overflow-wrap:anywhere}
+.playlist button[aria-current=true]{border-color:var(--accent);font-weight:700}
+.player-error{margin:8px 0;font-size:.875rem}
+[data-production-player] { max-width: 530px; margin-inline: auto; }
+[data-production-player] .transport, [data-production-player] .photo-controls, [data-production-player] .time { display: flex; gap: 6px; justify-content: space-between; }
+[data-production-player] button { padding: 7px 9px; border: 1px solid var(--frame); }
+[data-production-player] .seek { width: 100%; }
+#drive-status { margin: 0 0 12px; color: var(--control); }
+#drive-status a, .drive-view { color: var(--control); }
+.app.a .manager-item { grid-template-columns: 54px minmax(0, 1fr) auto auto; }
+.app.a #drive-login { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--control); white-space: nowrap; }

@@ -1,3 +1,5 @@
+import "./studio/theme-data.js";
+
 const definitions = [
   ["dark", "클래식 다크", "#141414", "#343434", "#242424", "#fff", "#ddd", "#555", 12],
   ["sunset", "선셋 핑크", "#65204d", "#a63f60", "#582444", "#fff2f5", "#ffb697", "#ba6984", 26],
@@ -46,6 +48,22 @@ export async function loadThemes() {
     if (!categories.has(categoryId)) categories.set(categoryId, { name: categoryName, ids: [] });
     categories.get(categoryId).ids.push(id);
   }
+  for (const category of globalThis.nfcStudioThemeData) {
+    for (const design of category.designs) {
+      const existing = themes.get(design.id);
+      if (existing) {
+        existing.appearance = design.appearance;
+        continue;
+      }
+      const { baseColor, textColor, accentColor } = design;
+      themes.set(design.id, { label: design.name, categoryId: category.id, appearance: design.appearance, vars: {
+        bg: baseColor, texture: "var(--studio-pattern, linear-gradient(transparent,transparent))",
+        surface: baseColor, ink: textColor, accent: accentColor, frame: accentColor, radius: "16px", on: baseColor,
+      } });
+      if (!categories.has(category.id)) categories.set(category.id, { name: category.name, ids: [] });
+      categories.get(category.id).ids.push(design.id);
+    }
+  }
   return categories;
 }
 export function applyTheme(element, id) {
@@ -54,6 +72,11 @@ export function applyTheme(element, id) {
   element.classList.toggle("image-theme", Boolean(theme.image));
   for (const [name, value] of Object.entries(theme.vars)) element.style.setProperty("--" + name, value);
   element.dataset.theme = themes.has(id) ? id : "dark";
+  for (const key of ["pattern", "frame", "font", "player", "layout"]) {
+    const value = theme.appearance?.[key];
+    if (value) element.dataset[key] = value;
+    else delete element.dataset[key];
+  }
 }
 const clock = seconds => Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
 function mediaSlot() {

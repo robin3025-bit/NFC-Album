@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>앨범 만들기 · 디자인 실험</title>
+  <link rel="stylesheet" href="style.css?v=themes30">
+  <link rel="stylesheet" href="premium.css?v=blue-studio">
+<link rel="stylesheet" href="production-preview.css"><link rel="stylesheet" href="player-themes.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="legacy-mark">◒</span><span class="studio-brand-mark" aria-hidden="true" hidden></span> <b>앨범 스튜디오</b></div>
+      <div class="header-actions">
+        <button id="manage" type="button">
+          <span class="album-icon" aria-hidden="true"><span id="album-count">0</span></span>
+          <span>내 앨범</span>
+        </button>
+        <select id="concept" hidden aria-label="디자인 시안 선택"><option value="a">A</option></select><button id="drive-login" type="button" disabled>Google 연결</button>
+      </div>
+    </header>
+    <main id="scroll"><p id="drive-status" role="status" hidden></p>
+      <div class="step-label"><span id="eyebrow">CREATE YOUR STORY</span><span id="counter"></span></div>
+      <section id="draft-choice" class="draft-panel" aria-labelledby="draft-heading" hidden>
+        <h2 id="draft-heading">임시저장한 앨범이 있어요</h2>
+        <p>마지막으로 작업한 단계부터 이어서 만들 수 있습니다.</p>
+        <div class="draft-actions">
+          <button type="button" class="primary" id="resume-draft">이어서 만들기</button>
+          <button type="button" class="secondary" id="discard-draft">새로 만들기</button>
+        </div>
+      </section>
+      <p id="draft-status" class="notice" role="status" hidden>임시저장을 사용할 수 없습니다. 현재 화면에서 제작을 계속할 수 있습니다.</p>
+      <div id="screen"></div>
+    </main>
+    <footer>
+      <p id="edit-home-status" class="edit-home-status" role="status" hidden></p>
+      <div class="stepnav" id="steps" aria-label="제작 단계"></div>
+      <div class="actions">
+        <button id="back" class="secondary" type="button">이전</button>
+        <button id="next" class="primary" type="button">다음</button>
+      </div>
+    </footer>
+    <audio id="audio" controls hidden></audio>
+    <dialog id="studio-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+      <form method="dialog">
+        <div class="dialog-icon" aria-hidden="true"></div>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-text"></p>
+        <div class="dialog-actions">
+          <button type="submit" class="secondary" value="cancel"></button>
+          <button type="submit" class="primary" value="accept"></button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script src="theme-data.js?v=themes30"></script>
+  <script src="themes.js?v=themes30"></script>
+  <script src="drafts.js?v=studio-themes"></script>
+  <script src="premium.js?v=blue-studio"></script>
+  <script src="app.js?v=themes30"></script>
+  <script src="media.js?v=blue-studio"></script>
+  <script src="edit.js?v=themes30"></script>
+  <script src="https://accounts.google.com/gsi/client" async></script><script type="module" src="integration.js"></script></body>
+</html>

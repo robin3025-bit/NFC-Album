@@ -1,0 +1,22 @@
+.player[data-pattern="grooves"] { --studio-pattern: repeating-radial-gradient(circle at 82% 12%, #0000 0 7px, #ffd2a736 8px 9px, #0000 10px 14px); }
+.player[data-pattern="marquee"] { --studio-pattern: repeating-linear-gradient(90deg, #10040a70 0 4px, #f4a48128 4px 9px, transparent 9px 25px), linear-gradient(150deg, #e36a5380, transparent 70%); }
+.player[data-pattern="linen"] { --studio-pattern: repeating-linear-gradient(45deg, #ffffff25 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, #fff2dc26 0 1px, transparent 1px 7px); }
+.player[data-pattern="waves"] { --studio-pattern: repeating-radial-gradient(ellipse at 20% 135%, #72caee67 0 10px, transparent 12px 26px), linear-gradient(135deg, #88c6ec42, transparent); }
+.player[data-pattern="canopy"] { --studio-pattern: radial-gradient(ellipse at 10% 0%, #d5ff8e85, transparent 52%), radial-gradient(ellipse at 80% 25%, #66c08d9c, transparent 53%), repeating-linear-gradient(115deg, transparent 0 27px,#b0e27138 28px 31px); }
+.player[data-pattern="orbit"] { --studio-pattern: repeating-radial-gradient(circle at 80% 0%, transparent 0 15px, #eccaff50 16px 17px, transparent 18px 28px), radial-gradient(circle at 18% 18%,#9a6eff91,transparent 54%); }
+.player[data-pattern="grid"] { --studio-pattern: repeating-linear-gradient(90deg, #74cbb143 0 1px, transparent 1px 22px), repeating-linear-gradient(0deg, #74cbb143 0 1px, transparent 1px 22px); }
+.player[data-pattern="halftone"] { --studio-pattern: radial-gradient(circle, #b9ddff75 1px, transparent 2.3px); --studio-pattern-size: 13px 13px; }
+.player[data-pattern="collage"] { --studio-pattern: conic-gradient(from 32deg at 66% 35%, #f2a750ad 0 18%, #893af49b 18% 36%, #db639f97 36% 59%, #2dc3b294 59% 81%, transparent 81%); }
+.player[data-pattern] { background-image: var(--studio-pattern); background-size: var(--studio-pattern-size, cover); }
+.player[data-frame="print"] .frame { border: 8px solid #fff8eb; border-bottom-width: 24px; border-radius: 2px; }
+.player[data-frame="arch"] .frame { border-radius: 45% 45% 9px 9px; }
+.player[data-frame="orbit"] .frame { border-radius: 50%; }
+.player[data-frame="edge"] .frame, .player[data-frame="square"] .frame { border-radius: 0; }
+.player[data-font="mono"] { font-family: 'Courier New', monospace; }
+.player[data-font="serif"] { font-family: Georgia, serif; }
+.player[data-font="grotesk"] { font-family: 'Trebuchet MS', system-ui, sans-serif; }
+.player[data-player="deck"] .transport { border-block: 1px solid var(--frame); padding-block: 8px; }
+.player[data-player="rail"] .transport { border-bottom: 2px solid var(--frame); padding-bottom: 8px; }
+.player[data-player="capsule"] .transport button { border-radius: 99px; }
+.player[data-layout="feature"] .frame { width: min(100%, 340px); margin-inline: auto; }
+.player[data-layout="split"] .frame { aspect-ratio: 3 / 2; }
