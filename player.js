@@ -1,4 +1,4 @@
-import "./studio/theme-data.js";
+import "./studio/theme-data.js?v=portrait34";
 
 const definitions = [
   ["dark", "클래식 다크", "#141414", "#343434", "#242424", "#fff", "#ddd", "#555", 12],
@@ -107,7 +107,7 @@ function mediaSlot() {
 }
 export function mountPlayer(root) {
   root.className = "player";
-  root.innerHTML = `<h1></h1><div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
+  root.innerHTML = `<h1></h1><p class="album-note" hidden></p><div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
     <div class="photo-controls"><button type="button" aria-label="이전 사진">‹</button><span></span><button type="button" aria-label="다음 사진">›</button></div>
     <h2></h2><input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
     <div class="time"><span>0:00</span><span>0:00</span></div>
@@ -229,6 +229,7 @@ export function mountPlayer(root) {
     seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
     seek.max = seek.disabled ? 1 : audio.duration;
     seek.value = audio.currentTime || 0;
+    seek.style.setProperty("--played", `${seek.disabled ? 0 : Math.min(100, (audio.currentTime || 0) / audio.duration * 100)}%`);
     elapsed.textContent = clock(audio.currentTime); duration.textContent = clock(audio.duration);
   };
   audio.ontimeupdate = audio.ondurationchange = syncTime;
@@ -238,6 +239,9 @@ export function mountPlayer(root) {
     photo = Math.max(0, nextAlbum.photos.findIndex(item => item.src === photoSrc));
     album = nextAlbum;
     find("h1").textContent = album.title || "나의 음악 앨범";
+    const note = find(".album-note");
+    note.textContent = album.note || "";
+    note.hidden = !note.textContent;
     applyTheme(root, album.theme);
     showTrack();
     if (prioritizeTrack && trackLoad) {

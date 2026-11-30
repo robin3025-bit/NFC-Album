@@ -1,6 +1,6 @@
 const mediaRules = {
   photo: { input: 'photoFiles', accept: 'image/*', label: '사진', extensions: /\.(?:jpe?g|png|webp|gif|avif|heic|heif|bmp|svg|tiff?)$/i },
-  track: { input: 'audioFiles', accept: 'audio/*,.mp3,.m4a,.wav', label: '음악', extensions: /\.(?:mp3|m4a|aac|wav|flac|ogg|oga|opus|aiff?|wma)$/i }
+  track: { input: 'audioFiles', label: '음악', extensions: /\.(?:mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|aiff?|wma|amr|weba)$/i }
 };
 let search = '';
 let sort = 'album';
@@ -44,8 +44,8 @@ function uploadControl(kind) {
   const { input, accept, label } = mediaRules[kind];
   return `<label class="upload file-drop" data-file-drop>
     ${isPremium() ? `<span class="upload-icon">${studioIcon(kind === 'photo' ? 'photo' : 'music')}</span>` : '<strong aria-hidden="true">＋</strong>'}
-    <span>${label} 추가<small>파일 선택 또는 여기에 놓기</small></span>
-    <input id="${input}" type="file" accept="${accept}" multiple>
+    <span>${label} 추가<small>${kind === 'track' ? '파일 앱에서 여러 곡 선택 · PC에서 끌어 놓기' : '여러 사진 선택 또는 여기에 놓기'}</small></span>
+    <input id="${input}" type="file" ${accept ? `accept="${accept}"` : ''} multiple>
   </label>
   <p class="error media-error" role="status" ${mediaErrors.has(state) ? '' : 'hidden'}>${esc(mediaErrors.get(state) || '')}</p>`;
 }
@@ -144,13 +144,14 @@ function mediaUpdated(owner, kind) {
   if (isMediaOpen(owner, kind)) render();
 }
 
-function addFiles(files, kind) {
+async function addFiles(files, kind) {
   const owner = state;
   const list = mediaList(kind, owner);
   const rule = mediaRules[kind];
   const prefix = kind === 'photo' ? 'image/' : 'audio/';
   let added = list.reduce((latest, item) => Math.max(latest, item.added || 0), Date.now() - 1);
   let invalid = false;
+  const reads = [];
   mediaErrors.delete(owner);
   for (const file of files) {
     if (!file.type.startsWith(prefix) && !rule.extensions.test(file.name)) {
@@ -162,29 +163,30 @@ function addFiles(files, kind) {
     const item = { id: crypto.randomUUID(), fp, name: file.name.replace(/\.[^.]+$/, ''), added: ++added, src: '', user: true };
     if (kind === 'track') item.fileName = file.name;
     list.push(item);
-    const reader = new FileReader();
-    const failed = () => {
-      const index = list.indexOf(item);
-      if (index < 0) return;
-      list.splice(index, 1);
-      if (state === owner) {
-        selected[kind].delete(item.id);
-        if (trackRename?.id === item.id) trackRename = undefined;
-      }
-      mediaErrors.set(owner, `${rule.label} 파일을 읽을 수 없습니다.`);
-      mediaUpdated(owner, kind);
-    };
-    reader.onerror = failed;
-    reader.onabort = failed;
-    reader.onload = () => {
-      if (!list.includes(item)) return;
-      item.src = reader.result;
-      mediaUpdated(owner, kind);
-    };
-    reader.readAsDataURL(file);
+    reads.push(new Promise(resolve => {
+      const reader = new FileReader();
+      const failed = () => {
+        const index = list.indexOf(item);
+        if (index >= 0) list.splice(index, 1);
+        if (state === owner) {
+          selected[kind].delete(item.id);
+          if (trackRename?.id === item.id) trackRename = undefined;
+        }
+        mediaErrors.set(owner, `읽지 못한 ${rule.label} 파일은 건너뛰었습니다.`);
+        resolve();
+      };
+      reader.onerror = reader.onabort = failed;
+      reader.onload = () => { item.src = reader.result; resolve(); };
+      try { reader.readAsDataURL(file); }
+      catch { failed(); }
+    }));
   }
   if (invalid) mediaErrors.set(owner, `추가할 수 없는 ${rule.label} 파일 형식은 건너뛰었습니다.`);
   render();
+  if (reads.length) {
+    await Promise.all(reads);
+    mediaUpdated(owner, kind);
+  }
 }
 
 function bindUpload(kind) {
@@ -192,7 +194,11 @@ function bindUpload(kind) {
   const area = input.closest('[data-file-drop]');
   const hasFiles = event => Array.from(event.dataTransfer.types).includes('Files');
   let entered = 0;
-  input.onchange = () => addFiles(input.files, kind);
+  input.onchange = () => {
+    const files = Array.from(input.files);
+    input.value = '';
+    void addFiles(files, kind);
+  };
   area.ondragenter = event => {
     if (!hasFiles(event)) return;
     event.preventDefault();
@@ -213,7 +219,7 @@ function bindUpload(kind) {
     event.preventDefault();
     entered = 0;
     area.classList.remove('drop-active');
-    addFiles(event.dataTransfer.files, kind);
+    void addFiles(Array.from(event.dataTransfer.files), kind);
   };
 }
 

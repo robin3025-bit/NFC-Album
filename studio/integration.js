@@ -126,7 +126,7 @@ function preview() {
     ...item, src: item.drive.id, load: signal => drive.loadEditorMediaBlob(item.drive, signal)
   } : item;
   activePreview({
-    title: state.title, theme: state.themeId,
+    title: state.title, note: state.note, theme: state.themeId,
     tracks: state.tracks.filter(item => item.src).map(item => ({ ...media(item), title: trackTitle(item) })),
     photos: state.photos.filter(item => item.src || item.drive).map(media)
   });
