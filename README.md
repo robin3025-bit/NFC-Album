@@ -6,6 +6,7 @@
 - `player.js`는 공통 플레이어, `drive.js`는 Google Drive·OAuth 연동, `config.js`는 브라우저 연동 설정을 담당합니다.
 - `themes.json`과 `backgrounds/`는 카테고리와 이미지 소재를 관리합니다. `serve.mjs`는 로컬 미리보기 서버입니다.
 - 개발 규칙은 [AGENTS.md](AGENTS.md), 진행 상태와 검수 결과는 [PROJECT_STATUS.md](PROJECT_STATUS.md), 버전 이력과 우선순위는 [CHANGELOG.md](CHANGELOG.md)와 [TODO.md](TODO.md)에 있습니다.
+- 정식 개발 체크아웃·브랜치 규칙과 실제 테스트 Pages 빌드·인증 흐름은 [DEPLOYMENT.md](DEPLOYMENT.md)를 참고하세요. 안정 버전은 `main`, 미배포 통합 개발은 `develop`에서 관리합니다.
 
 ## 내 앨범 관리
 
