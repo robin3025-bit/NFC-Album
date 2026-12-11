@@ -8,6 +8,13 @@
 - 개발 규칙은 [AGENTS.md](AGENTS.md), 진행 상태와 검수 결과는 [PROJECT_STATUS.md](PROJECT_STATUS.md), 버전 이력과 우선순위는 [CHANGELOG.md](CHANGELOG.md)와 [TODO.md](TODO.md)에 있습니다.
 - 정식 개발 체크아웃·브랜치 규칙과 실제 테스트 Pages 빌드·인증 흐름은 [DEPLOYMENT.md](DEPLOYMENT.md)를 참고하세요. 안정 버전은 `main`, 미배포 통합 개발은 `develop`에서 관리합니다.
 
+## Antigravity에서 이어서 개발
+
+1. 기존 정식 개발 폴더 `NFC-Album/`을 프로젝트로 엽니다. 새 프로젝트 생성, 재구축, 파일 복사 또는 OAuth·Pages 재연결은 하지 않습니다.
+2. `AGENTS.md`, `DEPLOYMENT.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `TODO.md`를 먼저 읽고 `git status --short --branch` 및 원격 `develop` 동기화 상태를 확인합니다. 미배포 개발은 `develop`에서 이어갑니다.
+3. 로컬 제작 화면은 프로젝트 폴더에서 `node serve.mjs` 실행 후 `http://127.0.0.1:8765/`로 확인합니다. 통합 테스트 제작 화면은 `https://robin3025-bit.github.io/NFC-Album-v02-test/integration/studio/`입니다. 감상 화면과 기존 주소 구조는 [DEPLOYMENT.md](DEPLOYMENT.md)를 따릅니다.
+4. 요청 범위에 맞는 검증을 수행하고 진행 문서를 갱신합니다. 완료한 변경은 `develop`에 커밋·push합니다. 운영 `main` 변경이나 재배포는 별도 요청이 있을 때만 수행합니다.
+
 ## 내 앨범 관리
 
 Google 계정을 연결한 뒤 상단 내 앨범 관리에서 본인 앨범의 대표 사진, 제목과 곡·사진 개수를 볼 수 있습니다. 제작 화면에서 사진을 대표로 지정하면 해당 사진이 첫 번째로 이동합니다. 감상, 수정, 주소 복사와 새 앨범 만들기를 지원합니다. 삭제는 공유 파일 관계를 검증할 수 있을 때까지 보류합니다.
