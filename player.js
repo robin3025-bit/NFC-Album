@@ -106,28 +106,137 @@ function mediaSlot() {
     },
   };
 }
+const ICONS = {
+  prevPhoto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  nextPhoto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  autoSlide: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9 12h6"/></svg>',
+  fullscreen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>',
+  prevTrack: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12" stroke-width="2.2"/><path d="M18 6.5L9.5 12 18 17.5V6.5z" fill="currentColor" stroke="none"/></svg>',
+  nextTrack: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12" stroke-width="2.2"/><path d="M6 6.5L14.5 12 6 17.5V6.5z" fill="currentColor" stroke="none"/></svg>',
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor" stroke="none"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
 export function mountPlayer(root) {
   root.className = "player";
-  root.innerHTML = `<h1></h1><p class="album-note" hidden></p><div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
-    <div class="photo-controls"><button type="button" aria-label="이전 사진">‹</button><span></span><button type="button" aria-label="다음 사진">›</button></div>
-    <h2></h2><input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
-    <div class="time"><span>0:00</span><span>0:00</span></div>
-    <div class="transport"><button type="button">이전 곡</button><button type="button" class="accent">재생</button><button type="button">다음 곡</button></div>
-    <p class="track-status" role="status" hidden></p><p class="player-error" role="status" hidden></p><strong>플레이리스트</strong><ol class="playlist"></ol><audio preload="metadata"></audio>`;
+  root.innerHTML = `<h1></h1><p class="album-note" hidden></p>
+    <div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
+    <div class="photo-controls">
+      <div class="photo-nav">
+        <button type="button" class="photo-prev" aria-label="이전 사진">${ICONS.prevPhoto}</button>
+        <span class="photo-counter">사진 없음</span>
+        <button type="button" class="photo-next" aria-label="다음 사진">${ICONS.nextPhoto}</button>
+      </div>
+      <div class="photo-tools">
+        <button type="button" class="photo-auto" aria-pressed="false" title="사진 자동 전환">${ICONS.autoSlide}<span>자동 전환</span></button>
+        <button type="button" class="photo-fullscreen" aria-label="사진 전체 화면" title="사진 전체 화면">${ICONS.fullscreen}</button>
+      </div>
+    </div>
+    <div class="audio-deck">
+      <div class="now-playing">
+        <div class="now-playing-left">
+          <span class="lp-disc" aria-hidden="true"></span>
+          <div class="now-meta"><span class="now-label">현재 곡</span><h2></h2></div>
+        </div>
+        <div class="play-modes">
+          <button type="button" class="repeat-btn" aria-pressed="false" title="반복 재생 전환">${ICONS.repeat}<span>전체</span></button>
+          <div class="shuffle-toggle" role="group" aria-label="재생 순서">
+            <button type="button" class="mode-seq" aria-pressed="true">순서</button>
+            <button type="button" class="mode-rnd" aria-pressed="false">랜덤</button>
+          </div>
+        </div>
+      </div>
+      <input class="seek" aria-label="재생 위치" type="range" min="0" max="1" step=".1" value="0" disabled>
+      <div class="time"><span>0:00</span><span>0:00</span></div>
+      <div class="transport">
+        <button type="button" class="t-prev" aria-label="이전 곡">${ICONS.prevTrack}</button>
+        <button type="button" class="t-toggle accent" aria-label="재생">${ICONS.play}</button>
+        <button type="button" class="t-next" aria-label="다음 곡">${ICONS.nextTrack}</button>
+      </div>
+      <p class="track-status" role="status" hidden></p><p class="player-error" role="status" hidden></p>
+      <div class="playlist-head"><strong>플레이리스트</strong><span class="playlist-hint" hidden>스크롤해서 더 보기</span></div>
+      <ol class="playlist"></ol>
+    </div>
+    <audio preload="metadata"></audio>
+    <dialog class="photo-lightbox" aria-label="사진 전체 화면">
+      <div class="lb-bar">
+        <span class="lb-counter"></span>
+        <div class="lb-actions">
+          <button type="button" class="lb-auto" aria-pressed="false">${ICONS.autoSlide}<span>자동 전환</span></button>
+          <button type="button" class="lb-close" aria-label="전체 화면 닫기">${ICONS.close}</button>
+        </div>
+      </div>
+      <div class="lb-stage">
+        <button type="button" class="lb-prev" aria-label="이전 사진">${ICONS.prevPhoto}</button>
+        <img class="lb-img" alt="">
+        <button type="button" class="lb-next" aria-label="다음 사진">${ICONS.nextPhoto}</button>
+      </div>
+    </dialog>`;
+
   const find = s => root.querySelector(s);
-  const [previous, toggle, next] = root.querySelectorAll(".transport button");
-  const [backPhoto, forwardPhoto] = root.querySelectorAll(".photo-controls button");
+  const previous = find(".t-prev"), toggle = find(".t-toggle"), next = find(".t-next");
+  const backPhoto = find(".photo-prev"), forwardPhoto = find(".photo-next");
+  const autoBtn = find(".photo-auto"), fsBtn = find(".photo-fullscreen");
+  const repeatBtn = find(".repeat-btn"), seqBtn = find(".mode-seq"), rndBtn = find(".mode-rnd");
   const [elapsed, duration] = root.querySelectorAll(".time span");
-  const audio = find("audio"), img = find("img"), seek = find(".seek"), error = find(".player-error");
-  let album = {tracks: [], photos: []}, track = 0, photo = 0, trackSrc, photoSrc;
+  const audio = find("audio"), img = find(".frame img"), seek = find(".seek"), error = find(".player-error");
+  const frameEl = find(".frame"), trackStatus = find(".track-status"), playlistHint = find(".playlist-hint");
+  const lightbox = find(".photo-lightbox"), lbImg = find(".lb-img"), lbCounter = find(".lb-counter");
+  const lbPrev = find(".lb-prev"), lbNext = find(".lb-next"), lbAuto = find(".lb-auto"), lbClose = find(".lb-close");
+
+  let album = { tracks: [], photos: [] }, track = 0, photo = 0, trackSrc, photoSrc;
+  let repeatOne = false, shuffle = false, shuffleHistory = [];
+  let autoSlide = false, slideTimer = null;
   const photoMedia = mediaSlot(), trackMedia = mediaSlot();
   let trackLoad;
-  const trackStatus = find(".track-status");
+
   function showTrackStatus(message) {
     trackStatus.textContent = message;
     trackStatus.hidden = !message;
   }
   function notice(message) { error.textContent = message; error.hidden = !message; }
+
+  function stopAutoSlide() {
+    if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+  }
+  function syncAutoButtons() {
+    const canAuto = album.photos.length >= 2;
+    if (!canAuto && autoSlide) { autoSlide = false; stopAutoSlide(); }
+    autoBtn.disabled = lbAuto.disabled = !canAuto;
+    autoBtn.setAttribute("aria-pressed", String(autoSlide));
+    lbAuto.setAttribute("aria-pressed", String(autoSlide));
+    autoBtn.classList.toggle("is-on", autoSlide);
+    lbAuto.classList.toggle("is-on", autoSlide);
+  }
+  function restartAutoSlide() {
+    stopAutoSlide();
+    if (!autoSlide || album.photos.length < 2) return;
+    slideTimer = setInterval(() => {
+      if (!document.hidden && album.photos.length >= 2) movePhoto(1, false);
+    }, 4500);
+  }
+  function toggleAutoSlide() {
+    if (album.photos.length < 2) return;
+    autoSlide = !autoSlide;
+    syncAutoButtons();
+    if (autoSlide) restartAutoSlide();
+    else stopAutoSlide();
+  }
+
+  function syncLightbox() {
+    const hasPhoto = Boolean(album.photos[photo]) && !img.hidden && Boolean(img.getAttribute("src"));
+    if (lightbox.open && hasPhoto) {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbCounter.textContent = `${photo + 1} / ${album.photos.length}`;
+      lbPrev.disabled = lbNext.disabled = album.photos.length < 2;
+    } else if (lightbox.open && !album.photos.length) {
+      lightbox.close();
+    }
+  }
+
   async function play() {
     const selected = trackSrc, pending = trackLoad;
     if (pending && !await pending) return;
@@ -135,15 +244,16 @@ export function mountPlayer(root) {
     try { await audio.play(); }
     catch (e) { if (trackSrc === selected && e.name !== "AbortError") notice("음악을 재생할 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); }
   }
+
   function showPhoto() {
     const item = album.photos[photo];
-    const indicator = find(".photo-controls span");
+    const indicator = find(".photo-counter");
     if (!item?.load || photoSrc !== item.src) {
       photoMedia.clear();
       photoSrc = item?.src;
       img.hidden = !item || Boolean(item.load);
       find(".placeholder").hidden = !img.hidden;
-      img.onerror = () => { img.hidden = true; find(".placeholder").hidden = false; };
+      img.onerror = () => { img.hidden = true; find(".placeholder").hidden = false; fsBtn.disabled = true; };
       if (!item || item.load) img.removeAttribute("src");
       if (item) {
         img.alt = `앨범 사진 ${photo + 1}`;
@@ -153,13 +263,21 @@ export function mountPlayer(root) {
             img.src = src;
             img.hidden = false;
             find(".placeholder").hidden = true;
-          }).catch(error => { if (photoSrc === item.src) indicator.textContent = error.message; });
-        } else if (img.getAttribute("src") !== item.src) img.src = item.src;
+            fsBtn.disabled = false;
+            syncLightbox();
+          }).catch(err => { if (photoSrc === item.src) indicator.textContent = err.message; });
+        } else if (img.getAttribute("src") !== item.src) {
+          img.src = item.src;
+        }
       }
     }
     backPhoto.disabled = forwardPhoto.disabled = album.photos.length < 2;
+    fsBtn.disabled = !item || img.hidden;
     indicator.textContent = item ? `${photo + 1} / ${album.photos.length}` : "사진 없음";
+    syncAutoButtons();
+    syncLightbox();
   }
+
   function showTrack() {
     const song = album.tracks[track];
     find("h2").textContent = song?.title || (song ? "제목 없는 곡" : "등록된 음악이 없습니다");
@@ -187,45 +305,158 @@ export function mountPlayer(root) {
           toggle.disabled = false;
           showTrackStatus("재생 준비 완료");
           return true;
-        }).catch(error => {
+        }).catch(err => {
           if (trackSrc === song.src) {
             showTrackStatus("");
-            notice(error.message);
+            notice(err.message);
           }
           return false;
         });
       }
       seek.disabled = true;
       seek.value = 0;
+      seek.style.setProperty("--played", "0%");
       elapsed.textContent = duration.textContent = "0:00";
     }
     toggle.disabled = !song || Boolean(trackLoad);
     previous.disabled = next.disabled = album.tracks.length < 2;
-    find(".playlist").replaceChildren(...album.tracks.map((song, index) => {
+    playlistHint.hidden = album.tracks.length <= 4;
+    find(".playlist").replaceChildren(...album.tracks.map((s, index) => {
       const li = document.createElement("li"), button = document.createElement("button");
-      button.type = "button"; button.textContent = `${index + 1}. ${song.title || "제목 없는 곡"}`;
+      button.type = "button";
+      const num = document.createElement("span");
+      num.className = "track-num";
+      num.textContent = String(index + 1).padStart(2, "0");
+      const name = document.createElement("span");
+      name.className = "track-title";
+      name.textContent = s.title || "제목 없는 곡";
+      button.append(num, name);
       if (index === track) button.setAttribute("aria-current", "true");
       button.onclick = () => selectTrack(index, true);
       li.append(button);
       return li;
     }));
   }
-  function selectTrack(index, autoplay) {
+
+  function pickRandomTrack() {
+    if (album.tracks.length < 2) return track;
+    const candidates = album.tracks.map((_, i) => i).filter(i => i !== track);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function selectTrack(index, autoplay, recordHistory = true) {
+    if (!album.tracks.length) return;
+    if (recordHistory && index !== track) shuffleHistory.push(track);
+    if (shuffleHistory.length > 30) shuffleHistory.shift();
     track = (index + album.tracks.length) % album.tracks.length;
     showTrack();
     if (autoplay) void play();
   }
-  function movePhoto(step) { photo = (photo + step + album.photos.length) % album.photos.length; showPhoto(); }
+
+  function stepTrack(delta, autoplay) {
+    if (album.tracks.length < 2) return;
+    if (shuffle) {
+      if (delta < 0 && shuffleHistory.length) {
+        const prevIdx = shuffleHistory.pop();
+        selectTrack(prevIdx, autoplay, false);
+      } else {
+        selectTrack(pickRandomTrack(), autoplay, true);
+      }
+    } else {
+      selectTrack(track + delta, autoplay, true);
+    }
+  }
+
+  function movePhoto(step, userAction = true) {
+    if (album.photos.length < 2) return;
+    photo = (photo + step + album.photos.length) % album.photos.length;
+    showPhoto();
+    if (userAction && autoSlide) restartAutoSlide();
+  }
+
+  function bindSwipe(target) {
+    let startX = 0, startY = 0, tracking = false;
+    target.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") return;
+      startX = e.clientX; startY = e.clientY; tracking = true;
+    });
+    target.addEventListener("pointerup", e => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) movePhoto(dx < 0 ? 1 : -1);
+    });
+    target.addEventListener("pointercancel", () => { tracking = false; });
+  }
+  bindSwipe(frameEl);
+  bindSwipe(find(".lb-stage"));
+
   backPhoto.onclick = () => movePhoto(-1);
   forwardPhoto.onclick = () => movePhoto(1);
-  previous.onclick = () => selectTrack(track - 1, !audio.paused);
-  next.onclick = () => selectTrack(track + 1, !audio.paused);
-  toggle.onclick = () => audio.paused ? void play() : audio.pause();
-  for (const event of ["play", "pause", "ended", "emptied"]) {
-    audio.addEventListener(event, () => { toggle.textContent = audio.paused || audio.ended ? "재생" : "일시정지"; });
+  lbPrev.onclick = () => movePhoto(-1);
+  lbNext.onclick = () => movePhoto(1);
+  autoBtn.onclick = toggleAutoSlide;
+  lbAuto.onclick = toggleAutoSlide;
+
+  function openLightbox() {
+    if (!album.photos[photo] || img.hidden || !img.getAttribute("src")) return;
+    if (!lightbox.open) lightbox.showModal();
+    syncLightbox();
   }
-  audio.onended = () => { if (track + 1 < album.tracks.length) selectTrack(track + 1, true); };
+  fsBtn.onclick = openLightbox;
+  img.onclick = openLightbox;
+  lbClose.onclick = () => lightbox.close();
+  lightbox.addEventListener("click", e => { if (e.target === lightbox) lightbox.close(); });
+  lightbox.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); movePhoto(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); movePhoto(1); }
+  });
+
+  repeatBtn.onclick = () => {
+    repeatOne = !repeatOne;
+    repeatBtn.querySelector("span").textContent = repeatOne ? "1곡" : "전체";
+    repeatBtn.setAttribute("aria-pressed", String(repeatOne));
+    repeatBtn.classList.toggle("is-on", repeatOne);
+  };
+  function setShuffle(on) {
+    shuffle = on;
+    seqBtn.setAttribute("aria-pressed", String(!on));
+    rndBtn.setAttribute("aria-pressed", String(on));
+    seqBtn.classList.toggle("is-on", !on);
+    rndBtn.classList.toggle("is-on", on);
+  }
+  setShuffle(false);
+  seqBtn.onclick = () => setShuffle(false);
+  rndBtn.onclick = () => setShuffle(true);
+
+  previous.onclick = () => stepTrack(-1, !audio.paused);
+  next.onclick = () => stepTrack(1, !audio.paused);
+  toggle.onclick = () => audio.paused ? void play() : audio.pause();
+
+  for (const event of ["play", "pause", "ended", "emptied"]) {
+    audio.addEventListener(event, () => {
+      const playing = !audio.paused && !audio.ended;
+      root.classList.toggle("is-playing", playing);
+      toggle.innerHTML = playing ? ICONS.pause : ICONS.play;
+      toggle.setAttribute("aria-label", playing ? "일시정지" : "재생");
+    });
+  }
+
+  audio.onended = () => {
+    if (!album.tracks.length) return;
+    if (repeatOne || album.tracks.length === 1) {
+      audio.currentTime = 0;
+      void play();
+      return;
+    }
+    if (shuffle) {
+      selectTrack(pickRandomTrack(), true, true);
+    } else {
+      selectTrack(track + 1, true, true);
+    }
+  };
   audio.onerror = () => { if (audio.hasAttribute("src")) notice("음악을 불러올 수 없습니다. 파일 형식 또는 공유 상태를 확인하세요."); };
+
   const syncTime = () => {
     seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
     seek.max = seek.disabled ? 1 : audio.duration;
@@ -235,10 +466,16 @@ export function mountPlayer(root) {
   };
   audio.ontimeupdate = audio.ondurationchange = syncTime;
   seek.oninput = () => { if (!seek.disabled) audio.currentTime = Number(seek.value); };
+
   return (nextAlbum, prioritizeTrack = false) => {
+    if (!nextAlbum.tracks.length && !nextAlbum.photos.length) {
+      stopAutoSlide();
+      if (lightbox.open) lightbox.close();
+    }
     track = Math.max(0, nextAlbum.tracks.findIndex(song => song.src === trackSrc));
     photo = Math.max(0, nextAlbum.photos.findIndex(item => item.src === photoSrc));
     album = nextAlbum;
+    shuffleHistory = [];
     find("h1").textContent = album.title || "나의 음악 앨범";
     const note = find(".album-note");
     note.textContent = album.note || "";

@@ -1,5 +1,5 @@
 import * as drive from '../drive.js';
-import { loadThemes, mountPlayer } from '../player.js';
+import { loadThemes, mountPlayer } from '../player.js?v=player2';
 import { renderQrCardCanvas } from './qr.js';
 
 const login = $('#drive-login');
@@ -358,6 +358,35 @@ if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
       ];
       updateAlbumMenu();
       go(step, true);
+    });
+  } else if (previewMode === 'player') {
+    queueMicrotask(() => {
+      const sampleRate = 8000, seconds = 12, samples = sampleRate * seconds;
+      const buf = new ArrayBuffer(44 + samples);
+      const view = new DataView(buf);
+      const str = (o, s) => [...s].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+      str(0, 'RIFF'); view.setUint32(4, 36 + samples, true); str(8, 'WAVE'); str(12, 'fmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true); str(36, 'data'); view.setUint32(40, samples, true);
+      new Uint8Array(buf, 44).fill(128);
+      const wavUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      state.title = '함께한 순간들';
+      state.note = '한자리에 모여 나눈 이야기와 음악을 담았습니다.';
+      state.themeId = new URLSearchParams(location.search).get('theme') || 'nature-04';
+      state.photos = [
+        { name: 'cover1.jpg', src: 'studio-hero.jpg' },
+        { name: 'cover2.webp', src: '../backgrounds/sentimental.webp' },
+        { name: 'cover3.webp', src: '../backgrounds/retro.webp' }
+      ];
+      state.tracks = [
+        { name: '마이산의 아침 · 치유 선율', src: wavUrl + '#1' },
+        { name: '저녁의 노을 편지', src: wavUrl + '#2' },
+        { name: '바람이 머무는 숲길', src: wavUrl + '#3' },
+        { name: '따뜻한 바이닐의 기억', src: wavUrl + '#4' },
+        { name: '별빛 아래 자장가', src: wavUrl + '#5' }
+      ];
+      go(4, true);
     });
   }
 }

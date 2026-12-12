@@ -15,8 +15,8 @@
 .playlist button[aria-current=true]{border-color:var(--accent);font-weight:700}
 .player-error{margin:8px 0;font-size:.875rem}
 [data-production-player] { max-width: 530px; margin-inline: auto; }
-[data-production-player] .transport, [data-production-player] .photo-controls, [data-production-player] .time { display: flex; gap: 6px; justify-content: space-between; }
-[data-production-player] button { padding: 7px 9px; border: 1px solid var(--frame); }
+[data-production-player] .photo-controls, [data-production-player] .time { display: flex; gap: 6px; justify-content: space-between; }
+[data-production-player] button { border: 1px solid var(--frame); }
 [data-production-player] .seek { width: 100%; }
 #drive-status { margin: 0 0 12px; color: var(--control); }
 #drive-status a, .drive-view { color: var(--control); }
