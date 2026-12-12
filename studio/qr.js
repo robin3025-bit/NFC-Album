@@ -352,34 +352,34 @@ export function renderQrCardCanvas(text, { title = '나의 음악 앨범', subti
   canvas.height = height;
   const ctx = canvas.getContext('2d');
 
-  // Soft sky-studio card background
+  // Warm Vinyl Editorial card background
   const grad = ctx.createLinearGradient(0, 0, width, height);
-  grad.addColorStop(0, '#f3f8ff');
-  grad.addColorStop(1, '#e4f0fc');
+  grad.addColorStop(0, '#faf6ef');
+  grad.addColorStop(1, '#f1e7d6');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Inner crisp white card
+  // Inner crisp warm-white card
   const pad = 42;
   const r = 34;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#fffdf9';
   ctx.beginPath();
   ctx.roundRect(pad, pad, width - pad * 2, height - pad * 2, r);
   ctx.fill();
-  ctx.strokeStyle = '#cfe0f2';
+  ctx.strokeStyle = '#dfd4c3';
   ctx.lineWidth = 3;
   ctx.stroke();
 
   // Brand tag
-  ctx.fillStyle = '#174c89';
-  ctx.font = '700 22px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = '#b87b44';
+  ctx.font = '700 22px "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('NFC-ALBUM · 메모리 앨범', width / 2, 108);
+  ctx.fillText('RAFOREVER · 마음, 앨범', width / 2, 108);
 
   // Album title (truncate cleanly if very long)
   const cleanTitle = (title || '나의 음악 앨범').trim().slice(0, 26);
-  ctx.fillStyle = '#172b46';
-  ctx.font = '700 38px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = '#183b32';
+  ctx.font = '700 38px "Gowun Batang", "Malgun Gothic", "Apple SD Gothic Neo", serif';
   ctx.fillText(cleanTitle, width / 2, 168);
 
   // QR Frame
@@ -389,18 +389,18 @@ export function renderQrCardCanvas(text, { title = '나의 음악 앨범', subti
   ctx.beginPath();
   ctx.roundRect(qrX - 14, qrY - 14, qrBox + 28, qrBox + 28, 22);
   ctx.fill();
-  ctx.strokeStyle = '#d8e5f2';
+  ctx.strokeStyle = '#e4dccf';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Crisp pixel-aligned QR modules
+  // Crisp pixel-aligned QR modules (deep forest green on pure white)
   const cell = Math.floor(qrBox / full);
   const actual = cell * full;
   const offsetX = Math.floor((width - actual) / 2);
   const offsetY = Math.floor(qrY + (qrBox - actual) / 2);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(offsetX, offsetY, actual, actual);
-  ctx.fillStyle = '#172b46';
+  ctx.fillStyle = '#183b32';
   for (let row = 0; row < size; row++) {
     for (let col = 0; col < size; col++) {
       if (modules[row][col]) {
@@ -410,11 +410,11 @@ export function renderQrCardCanvas(text, { title = '나의 음악 앨범', subti
   }
 
   // Footer caption
-  ctx.fillStyle = '#4b637e';
-  ctx.font = '600 24px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = '#1a2d27';
+  ctx.font = '600 24px "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
   ctx.fillText(subtitle, width / 2, 816);
-  ctx.fillStyle = '#7590ac';
-  ctx.font = '500 18px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+  ctx.fillStyle = '#63726c';
+  ctx.font = '500 18px "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
   ctx.fillText('앱 설치 · 로그인 없이 바로 재생됩니다', width / 2, 852);
 
   return canvas;

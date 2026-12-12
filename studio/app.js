@@ -223,10 +223,18 @@ function info() {
     <div class="studio-fields">${fields}</div>`;
   return `<div class="studio-welcome">
     <div class="welcome-copy">
-      <h1>당신의 순간을<br><em>하나의 앨범으로.</em></h1>
-      <p class="desc">좋아하는 사진과 음악을 한곳에 담아, 다시 꺼내 듣고 싶은 앨범을 만들어 보세요.</p>
+      <span class="welcome-eyebrow">CREATE YOUR MEMORY ALBUM</span>
+      <h1>당신의 이야기를<br><em>손 안의 앨범 키링으로.</em></h1>
+      <p class="desc">좋아하는 사진과 음악을 한곳에 담아, 스마트폰만 톡 대면 열리는 나만의 앨범을 만들어 보세요.</p>
     </div>
-    <div class="welcome-art" aria-hidden="true"></div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="welcome-keyring">
+        <span class="welcome-keyring-loop"></span>
+        <img src="studio-hero.jpg" alt="" draggable="false">
+        <strong id="welcome-keyring-title">${esc(state.title.trim() || '나의 첫 메모리 앨범')}</strong>
+        <small>NFC KEYRING ALBUM</small>
+      </div>
+    </div>
   </div>
   <section class="studio-fields" aria-labelledby="studio-fields-heading">
     <h2 id="studio-fields-heading">앨범 정보</h2>${fields}
@@ -407,7 +415,12 @@ function bind() {
     return;
   }
   if (step === 0) {
-    $('#title').oninput = event => { state.title = event.target.value; queueDraft(150); };
+    $('#title').oninput = event => {
+      state.title = event.target.value;
+      const kt = $('#welcome-keyring-title');
+      if (kt) kt.textContent = state.title.trim() || '나의 첫 메모리 앨범';
+      queueDraft(150);
+    };
     $('#note').oninput = event => { state.note = event.target.value; queueDraft(150); };
     $('#title').onblur = $('#note').onblur = flushDraft;
   }
