@@ -179,6 +179,11 @@
   flex: none;
 }
 .player .frame img { cursor: zoom-in; }
+@keyframes player-frame-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .72; }
+}
+.player .frame.is-loading { animation: player-frame-shimmer 1.3s ease-in-out infinite; }
 
 /* Photo bar: < 1 / N > + 자동 전환 + 전체 화면 */
 .player .photo-controls {
@@ -666,20 +671,6 @@
   box-shadow: 0 16px 48px rgba(0, 0, 0, .55);
   user-select: none;
   -webkit-user-drag: none;
-  transition: opacity .18s ease;
-}
-.player .lb-img.is-loading { opacity: .35; }
-.player .lb-loading {
-  position: absolute;
-  padding: 7px 14px;
-  border-radius: 99px;
-  background: rgba(15, 20, 28, .82);
-  border: 1px solid rgba(255, 255, 255, .22);
-  color: #fff;
-  font-size: .82rem;
-  font-weight: 700;
-  pointer-events: none;
-  z-index: 4;
 }
 .player .lb-prev,
 .player .lb-next {
