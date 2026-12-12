@@ -122,7 +122,7 @@ const ICONS = {
 export function mountPlayer(root) {
   root.className = "player";
   root.innerHTML = `<h1></h1><p class="album-note" hidden></p>
-    <div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img hidden></div>
+    <div class="frame"><span class="placeholder" aria-hidden="true">♫</span><img draggable="false" hidden></div>
     <div class="photo-controls">
       <div class="photo-nav">
         <button type="button" class="photo-prev" aria-label="이전 사진">${ICONS.prevPhoto}</button>
@@ -170,7 +170,8 @@ export function mountPlayer(root) {
       </div>
       <div class="lb-stage">
         <button type="button" class="lb-prev" aria-label="이전 사진">${ICONS.prevPhoto}</button>
-        <img class="lb-img" alt="">
+        <img class="lb-img" alt="" draggable="false">
+        <span class="lb-loading" hidden>사진 불러오는 중…</span>
         <button type="button" class="lb-next" aria-label="다음 사진">${ICONS.nextPhoto}</button>
       </div>
     </dialog>`;
@@ -184,13 +185,23 @@ export function mountPlayer(root) {
   const audio = find("audio"), img = find(".frame img"), seek = find(".seek"), error = find(".player-error");
   const frameEl = find(".frame"), trackStatus = find(".track-status"), playlistHint = find(".playlist-hint");
   const lightbox = find(".photo-lightbox"), lbImg = find(".lb-img"), lbCounter = find(".lb-counter");
+  const lbStage = find(".lb-stage"), lbLoading = find(".lb-loading");
   const lbPrev = find(".lb-prev"), lbNext = find(".lb-next"), lbAuto = find(".lb-auto"), lbClose = find(".lb-close");
 
   let album = { tracks: [], photos: [] }, track = 0, photo = 0, trackSrc, photoSrc;
   let repeatOne = false, shuffle = false, shuffleHistory = [];
   let autoSlide = true, slideTimer = null;
-  const photoMedia = mediaSlot(), trackMedia = mediaSlot();
+  const photoCache = new Map();
+  let photoRequest;
+  const trackMedia = mediaSlot();
   let trackLoad;
+
+  function clearPhotoCache() {
+    photoRequest?.abort();
+    photoRequest = undefined;
+    for (const url of photoCache.values()) URL.revokeObjectURL(url);
+    photoCache.clear();
+  }
 
   function showTrackStatus(message) {
     trackStatus.textContent = message;
@@ -228,14 +239,19 @@ export function mountPlayer(root) {
   }
 
   function syncLightbox() {
-    const hasPhoto = Boolean(album.photos[photo]) && !img.hidden && Boolean(img.getAttribute("src"));
-    if (lightbox.open && hasPhoto) {
-      lbImg.src = img.src;
-      lbImg.alt = img.alt;
-      lbCounter.textContent = `${photo + 1} / ${album.photos.length}`;
-      lbPrev.disabled = lbNext.disabled = album.photos.length < 2;
-    } else if (lightbox.open && !album.photos.length) {
+    if (!lightbox.open) return;
+    if (!album.photos.length) {
       lightbox.close();
+      return;
+    }
+    lbCounter.textContent = `${photo + 1} / ${album.photos.length}`;
+    lbPrev.disabled = lbNext.disabled = album.photos.length < 2;
+    const ready = Boolean(album.photos[photo]) && !img.hidden && Boolean(img.getAttribute("src"));
+    lbLoading.hidden = ready;
+    lbImg.classList.toggle("is-loading", !ready);
+    if (ready) {
+      if (lbImg.src !== img.src) lbImg.src = img.src;
+      lbImg.alt = img.alt;
     }
   }
 
@@ -251,23 +267,38 @@ export function mountPlayer(root) {
     const item = album.photos[photo];
     const indicator = find(".photo-counter");
     if (!item?.load || photoSrc !== item.src) {
-      photoMedia.clear();
+      photoRequest?.abort();
+      photoRequest = undefined;
       photoSrc = item?.src;
-      img.hidden = !item || Boolean(item.load);
+      const cached = item?.load ? photoCache.get(item.src) : undefined;
+      const waitingAsync = Boolean(item?.load && !cached);
+      img.hidden = !item || waitingAsync;
       find(".placeholder").hidden = !img.hidden;
-      img.onerror = () => { img.hidden = true; find(".placeholder").hidden = false; fsBtn.disabled = true; };
-      if (!item || item.load) img.removeAttribute("src");
+      img.onerror = () => { img.hidden = true; find(".placeholder").hidden = false; fsBtn.disabled = true; syncLightbox(); };
+      if (!item || waitingAsync) img.removeAttribute("src");
       if (item) {
         img.alt = `앨범 사진 ${photo + 1}`;
-        if (item.load) {
-          photoMedia.load(item).then(src => {
-            if (!src) return;
-            img.src = src;
+        if (cached) {
+          if (img.getAttribute("src") !== cached) img.src = cached;
+        } else if (item.load) {
+          const controller = new AbortController();
+          photoRequest = controller;
+          item.load(controller.signal).then(blob => {
+            if (photoRequest !== controller || !blob) return;
+            const url = URL.createObjectURL(blob);
+            photoCache.set(item.src, url);
+            if (photoSrc !== item.src) return;
+            img.src = url;
             img.hidden = false;
             find(".placeholder").hidden = true;
             fsBtn.disabled = false;
             syncLightbox();
-          }).catch(err => { if (photoSrc === item.src) indicator.textContent = err.message; });
+          }).catch(err => {
+            if (photoRequest === controller && photoSrc === item.src) {
+              indicator.textContent = err.message;
+              syncLightbox();
+            }
+          });
         } else if (img.getAttribute("src") !== item.src) {
           img.src = item.src;
         }
@@ -376,43 +407,66 @@ export function mountPlayer(root) {
     if (userAction && autoSlide) restartAutoSlide();
   }
 
-  function bindSwipe(target) {
-    let startX = 0, startY = 0, tracking = false;
+  function bindSwipe(target, allowMouse = false) {
+    let startX = 0, startY = 0, tracking = false, viaTouch = false;
+    target.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1 || e.target.closest("button")) return;
+      viaTouch = true;
+      tracking = true;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    target.addEventListener("touchend", e => {
+      if (!tracking || !viaTouch || !e.changedTouches.length) return;
+      tracking = false;
+      viaTouch = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy)) movePhoto(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    target.addEventListener("touchcancel", () => { tracking = false; viaTouch = false; }, { passive: true });
+
     target.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse") return;
+      if (viaTouch || e.pointerType === "touch" || e.target.closest("button")) return;
+      if (e.pointerType === "mouse" && !allowMouse) return;
       startX = e.clientX; startY = e.clientY; tracking = true;
     });
     target.addEventListener("pointerup", e => {
-      if (!tracking) return;
+      if (!tracking || viaTouch || e.pointerType === "touch") return;
       tracking = false;
       const dx = e.clientX - startX, dy = e.clientY - startY;
       if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) movePhoto(dx < 0 ? 1 : -1);
     });
     target.addEventListener("pointercancel", () => { tracking = false; });
   }
-  bindSwipe(frameEl);
-  bindSwipe(find(".lb-stage"));
+  bindSwipe(frameEl, false);
+  bindSwipe(lbStage, true);
 
   backPhoto.onclick = () => movePhoto(-1);
   forwardPhoto.onclick = () => movePhoto(1);
-  lbPrev.onclick = () => movePhoto(-1);
-  lbNext.onclick = () => movePhoto(1);
+  lbPrev.onclick = e => { e.stopPropagation(); movePhoto(-1); };
+  lbNext.onclick = e => { e.stopPropagation(); movePhoto(1); };
   autoBtn.onclick = toggleAutoSlide;
   lbAuto.onclick = toggleAutoSlide;
 
+  const onLightboxKey = e => {
+    if (!lightbox.open) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); movePhoto(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); movePhoto(1); }
+  };
   function openLightbox() {
     if (!album.photos[photo] || img.hidden || !img.getAttribute("src")) return;
-    if (!lightbox.open) lightbox.showModal();
+    if (!lightbox.open) {
+      lightbox.showModal();
+      document.addEventListener("keydown", onLightboxKey);
+    }
     syncLightbox();
   }
   fsBtn.onclick = openLightbox;
   img.onclick = openLightbox;
   lbClose.onclick = () => lightbox.close();
+  lightbox.addEventListener("close", () => document.removeEventListener("keydown", onLightboxKey));
   lightbox.addEventListener("click", e => { if (e.target === lightbox) lightbox.close(); });
-  lightbox.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") { e.preventDefault(); movePhoto(-1); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); movePhoto(1); }
-  });
 
   repeatBtn.onclick = () => {
     repeatOne = !repeatOne;
@@ -472,7 +526,13 @@ export function mountPlayer(root) {
   return (nextAlbum, prioritizeTrack = false) => {
     if (!nextAlbum.tracks.length && !nextAlbum.photos.length) {
       stopAutoSlide();
+      clearPhotoCache();
       if (lightbox.open) lightbox.close();
+    } else {
+      const nextKeys = new Set(nextAlbum.photos.map(item => item.src));
+      for (const [key, url] of photoCache.entries()) {
+        if (!nextKeys.has(key)) { URL.revokeObjectURL(url); photoCache.delete(key); }
+      }
     }
     track = Math.max(0, nextAlbum.tracks.findIndex(song => song.src === trackSrc));
     photo = Math.max(0, nextAlbum.photos.findIndex(item => item.src === photoSrc));
