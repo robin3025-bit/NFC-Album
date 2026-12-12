@@ -133,7 +133,7 @@ export function mountPlayer(root) {
       <div class="playlist-head"><strong>플레이리스트</strong><span class="playlist-hint" hidden>스크롤해서 더 보기</span></div>
       <ol class="playlist"></ol>
     </div>
-    <div class="brand-watermark" aria-label="RaForever"><span>RaForever</span> · 라포에버</div>
+    <div class="brand-watermark" aria-label="라포에버(RaForever)"><span>라포에버</span>(RaForever)</div>
     <audio preload="metadata"></audio>
     <dialog class="photo-lightbox" aria-label="사진 전체 화면">
       <div class="lb-bar">
