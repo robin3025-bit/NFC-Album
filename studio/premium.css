@@ -82,6 +82,10 @@
 }
 .app.a main { min-height: 0; padding: 24px max(16px, calc((100% - 1080px) / 2)) 30px; }
 .app.a #drive-status:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   margin: 0 0 14px;
   padding: 11px 14px;
   border-radius: 13px;
@@ -91,6 +95,21 @@
   font-size: .88rem;
   font-weight: 600;
 }
+.app.a .status-close-btn {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #183b32;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+}
+.app.a .status-close-btn:hover { background: #d1e3d7; }
 .app.a #drive-status a { color: #183b32; font-weight: 800; }
 .app.a .step-label {
   margin-bottom: 12px;

@@ -10,7 +10,24 @@ const identities = new WeakMap();
 let busy = false;
 let activePreview;
 
+function clearStatus() {
+  delete status.dataset.albumId;
+  status.replaceChildren();
+  status.hidden = true;
+}
+
+function addStatusClose() {
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'status-close-btn';
+  close.setAttribute('aria-label', '알림 닫기');
+  close.textContent = '×';
+  close.onclick = clearStatus;
+  status.append(close);
+}
+
 function message(text) {
+  delete status.dataset.albumId;
   status.replaceChildren(document.createTextNode(text));
   status.hidden = false;
 }
@@ -245,9 +262,11 @@ shareQrShare.onclick = async () => {
 
 function showLink(file) {
   message('Google Drive에 저장했습니다. ');
+  status.dataset.albumId = file.id || state.id || 'saved';
   const albumTitle = (state.title || '나의 음악 앨범').trim();
   if (!file.publicLink) {
     status.append('이 앨범은 비공개입니다.');
+    addStatusClose();
     openShareSheet({ title: albumTitle, link: '', publicLink: false });
     return;
   }
@@ -263,6 +282,7 @@ function showLink(file) {
   openBtn.textContent = '복사 · QR 보기';
   openBtn.onclick = () => openShareSheet({ title: albumTitle, link: url, publicLink: true });
   status.append(link, openBtn);
+  addStatusClose();
   status.scrollIntoView({ block: 'nearest' });
   openShareSheet({ title: albumTitle, link: url, publicLink: true });
 }
@@ -317,7 +337,14 @@ studioDrive = {
   trackSource: async track => track.drive ? drive.loadEditorMedia(track.drive) : track.src
 };
 const renderStudio = render;
-render = () => { clearPreview(); renderStudio(); preview(); };
+render = () => {
+  if (status.dataset.albumId && (manager || !state.id || state.id !== status.dataset.albumId)) {
+    clearStatus();
+  }
+  clearPreview();
+  renderStudio();
+  preview();
+};
 login.disabled = !drive.configured;
 login.onclick = () => run(async () => {
   await drive.connect();
