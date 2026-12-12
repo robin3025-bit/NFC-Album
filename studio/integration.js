@@ -1,5 +1,5 @@
-import * as drive from '../drive.js';
-import { loadThemes, mountPlayer } from '../player.js?v=player5';
+import * as drive from '../drive.js?v=cache1';
+import { loadThemes, mountPlayer } from '../player.js?v=cache1';
 import { renderQrCardCanvas } from './qr.js';
 
 const login = $('#drive-login');

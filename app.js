@@ -1,5 +1,5 @@
-import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js?v=player5";
-import * as drive from "./drive.js";
+import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js?v=cache1";
+import * as drive from "./drive.js?v=cache1";
 import { coordinateAlbumTabs } from "./tab-control.js";
 
 const get = id => document.getElementById(id);

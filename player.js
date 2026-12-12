@@ -80,32 +80,6 @@ export function applyTheme(element, id) {
   }
 }
 const clock = seconds => Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}` : "0:00";
-function mediaSlot() {
-  let request, objectUrl;
-  function clear() {
-    request?.abort();
-    request = undefined;
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = undefined;
-  }
-  return {
-    clear,
-    async load(item, progress) {
-      const controller = new AbortController();
-      request = controller;
-      try {
-        const blob = await item.load(controller.signal, value => {
-          if (request === controller) progress?.(value);
-        });
-        if (request !== controller) return undefined;
-        objectUrl = URL.createObjectURL(blob);
-        return objectUrl;
-      } catch (error) {
-        if (request === controller) throw error;
-      }
-    },
-  };
-}
 const ICONS = {
   prevPhoto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
   nextPhoto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
@@ -192,15 +166,19 @@ export function mountPlayer(root) {
   let repeatOne = false, shuffle = false, shuffleHistory = [];
   let autoSlide = true, slideTimer = null;
   const photoCache = new Map();
-  let photoRequest;
-  const trackMedia = mediaSlot();
+  const trackCache = new Map();
+  let photoRequest, trackRequest;
   let trackLoad;
 
-  function clearPhotoCache() {
+  function clearMediaCaches() {
     photoRequest?.abort();
     photoRequest = undefined;
+    trackRequest?.abort();
+    trackRequest = undefined;
     for (const url of photoCache.values()) URL.revokeObjectURL(url);
     photoCache.clear();
+    for (const url of trackCache.values()) URL.revokeObjectURL(url);
+    trackCache.clear();
   }
 
   function showTrackStatus(message) {
@@ -317,29 +295,38 @@ export function mountPlayer(root) {
     if (song?.src !== trackSrc) {
       notice("");
       showTrackStatus("");
-      trackMedia.clear();
+      trackRequest?.abort();
+      trackRequest = undefined;
       trackLoad = undefined;
       trackSrc = song?.src;
-      if (song && !song.load) audio.src = song.src;
-      else {
+      const cached = song?.load ? trackCache.get(song.src) : undefined;
+      if (song && !song.load) {
+        audio.src = song.src;
+      } else if (cached) {
+        audio.src = cached;
+      } else {
         audio.pause();
         audio.removeAttribute("src");
         audio.load();
       }
-      if (song?.load) {
+      if (song?.load && !cached) {
         toggle.disabled = true;
         showTrackStatus("음원 불러오는 중");
-        trackLoad = trackMedia.load(song, percent => {
-          showTrackStatus(`음원 불러오는 중 · ${percent}%`);
-        }).then(src => {
-          if (!src) return false;
-          audio.src = src;
+        const controller = new AbortController();
+        trackRequest = controller;
+        trackLoad = song.load(controller.signal, percent => {
+          if (trackRequest === controller) showTrackStatus(`음원 불러오는 중 · ${percent}%`);
+        }).then(blob => {
+          if (trackRequest !== controller || !blob) return false;
+          const url = URL.createObjectURL(blob);
+          trackCache.set(song.src, url);
+          audio.src = url;
           trackLoad = undefined;
           toggle.disabled = false;
           showTrackStatus("재생 준비 완료");
           return true;
         }).catch(err => {
-          if (trackSrc === song.src) {
+          if (trackRequest === controller && trackSrc === song.src) {
             showTrackStatus("");
             notice(err.message);
           }
@@ -526,12 +513,16 @@ export function mountPlayer(root) {
   return (nextAlbum, prioritizeTrack = false) => {
     if (!nextAlbum.tracks.length && !nextAlbum.photos.length) {
       stopAutoSlide();
-      clearPhotoCache();
+      clearMediaCaches();
       if (lightbox.open) lightbox.close();
     } else {
-      const nextKeys = new Set(nextAlbum.photos.map(item => item.src));
+      const nextPhotoKeys = new Set(nextAlbum.photos.map(item => item.src));
       for (const [key, url] of photoCache.entries()) {
-        if (!nextKeys.has(key)) { URL.revokeObjectURL(url); photoCache.delete(key); }
+        if (!nextPhotoKeys.has(key)) { URL.revokeObjectURL(url); photoCache.delete(key); }
+      }
+      const nextTrackKeys = new Set(nextAlbum.tracks.map(item => item.src));
+      for (const [key, url] of trackCache.entries()) {
+        if (!nextTrackKeys.has(key)) { URL.revokeObjectURL(url); trackCache.delete(key); }
       }
     }
     track = Math.max(0, nextAlbum.tracks.findIndex(song => song.src === trackSrc));

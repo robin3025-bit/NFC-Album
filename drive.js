@@ -1,4 +1,5 @@
 import { clientId, browserKey } from "./config.js";
+import { getCachedMedia, putCachedMedia } from "./media-cache.js?v=cache1";
 
 const api = "https://www.googleapis.com/drive/v3";
 const upload = "https://www.googleapis.com/upload/drive/v3";
@@ -149,24 +150,33 @@ export async function loadAlbum(file, authenticated = false) {
   return normalize(await response.json());
 }
 export async function loadViewerMedia(file, signal, progress) {
+  const cached = await getCachedMedia(file.id);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  if (cached) return cached;
   const response = await request(mediaUrl(file), { headers: mediaHeaders(file), cache: "no-store", signal }, false);
   const total = Number(response.headers.get("Content-Length"));
-  if (!progress || !Number.isSafeInteger(total) || total <= 0 || !response.body) return response.blob();
-  const reader = response.body.getReader();
-  const chunks = [];
-  let received = 0, last = -1;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    const percent = Math.min(99, Math.floor(received * 100 / total));
-    if (received <= total && percent !== last) {
-      progress(percent);
-      last = percent;
+  let blob;
+  if (!progress || !Number.isSafeInteger(total) || total <= 0 || !response.body) {
+    blob = await response.blob();
+  } else {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0, last = -1;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      const percent = Math.min(99, Math.floor(received * 100 / total));
+      if (received <= total && percent !== last) {
+        progress(percent);
+        last = percent;
+      }
     }
+    blob = new Blob(chunks, { type: response.headers.get("Content-Type") ?? "" });
   }
-  return new Blob(chunks, { type: response.headers.get("Content-Type") ?? "" });
+  void putCachedMedia(file.id, blob);
+  return blob;
 }
 export async function loadEditorMediaBlob(file, signal) {
   try {
