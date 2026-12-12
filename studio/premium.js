@@ -14,7 +14,9 @@ const studioGlyphs = {
   pause: '<path d="M9 5v14m6-14v14"/>',
   close: '<path d="m7 7 10 10M17 7 7 17"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
-  notice: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/>'
+  notice: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/>',
+  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zm4 0h2.5v2.5H18zm-4 4h2.5v2.5H14zm4 0h2.5v2.5H18z"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8V7m-8 0 .8 12a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5l.8-12M10 11v6m4-6v6"/>'
 };
 
 function studioIcon(name) {

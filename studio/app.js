@@ -372,6 +372,7 @@ function finishDetails() {
       <label><input type="checkbox" id="private" hidden disabled> Google Drive에 저장</label>
       <p>새 앨범은 링크를 가진 사람이 감상할 수 있습니다. 기존 앨범의 공유 설정은 유지됩니다.</p>
     </div>
+    ${state.id ? `<button type="button" class="secondary finish-share-btn" id="open-share-sheet">${studioIcon('qr')} <span>주소 바로가기 · 복사 · QR 코드 보기</span></button>` : ''}
     <p class="notice">제작 중인 초안은 이 브라우저에 보관됩니다.</p>
     <p class="error" id="error" role="alert"></p>`;
 }
@@ -387,7 +388,7 @@ function managerView() {
         return `<div class="manager-item">
           <span class="library-cover">${cover ? `<img src="${esc(cover)}" alt="">` : studioIcon('record')}</span>
           <div><strong>${esc(album.title)}</strong><div class="hint">사진 ${album.photos.length}장 · 음악 ${album.tracks.length}곡 · ${album.private ? '개인용' : '공유용'}</div></div>
-          <a class="drive-view" href="${esc(album.link)}">감상</a><button type="button" data-edit="${esc(album.id)}">수정${studioIcon('arrow')}</button>
+          <div class="manager-actions"><button type="button" class="share-action-btn" data-share="${esc(album.id)}">${studioIcon('qr')}<span>공유·QR</span></button><a class="drive-view play-action-btn" href="${esc(album.link)}" target="_blank" rel="noopener">${studioIcon('play')}<span>감상</span></a><button type="button" data-edit="${esc(album.id)}">${studioIcon('edit')}<span>수정</span></button><button type="button" class="danger-btn" data-delete="${esc(album.id)}">${studioIcon('trash')}<span>삭제</span></button></div>
         </div>`;
       }).join('')}</div>` : `<div class="library-empty">${studioIcon('album')}<p>저장된 앨범이 없습니다.</p></div>`}
     </div>`;
@@ -395,7 +396,7 @@ function managerView() {
   return `<h1>내 앨범 <em>모음.</em></h1><p class="desc">Google Drive 앨범입니다.</p>
     ${albums.length ? albums.map(album => `<div class="manager-item">
       <div><strong>${esc(album.title)}</strong><div class="hint">사진 ${album.photos.length}장 · 음악 ${album.tracks.length}곡 · ${album.private ? '개인용' : '공유용'}</div></div>
-      <a class="drive-view" href="${esc(album.link)}">감상</a><button type="button" data-edit="${esc(album.id)}">수정하기</button>
+      <div class="manager-actions"><a class="drive-view" href="${esc(album.link)}">감상</a><button type="button" data-share="${esc(album.id)}">공유·QR</button><button type="button" data-edit="${esc(album.id)}">수정하기</button><button type="button" class="danger-btn" data-delete="${esc(album.id)}">삭제</button></div>
     </div>`).join('') : '<p class="hint">저장된 앨범이 없습니다.</p>'}
     <button id="new" class="upload" type="button" style="width:100%">＋ 새 앨범 만들기</button>`;
 }
@@ -414,12 +415,15 @@ function bind() {
   if (step === 2) bindMedia('track');
   if (step === 3) bindDesign();
   if (step === 4) {
-
     $('#private').onchange = event => {
       state.private = event.target.checked;
       queueDraft();
       render();
     };
+    const shareBtn = $('#open-share-sheet');
+    if (shareBtn && studioDrive?.openCurrentShare) {
+      shareBtn.onclick = () => studioDrive.openCurrentShare();
+    }
   }
 }
 

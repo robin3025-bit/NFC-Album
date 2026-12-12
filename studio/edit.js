@@ -69,6 +69,34 @@ nav=function(){
 render=function(){sc.querySelector("[data-album-audio]")?.pause();if(!editingView){oldRender();return}nav();sc.className='screen-in';sc.innerHTML=dashboard?editDashboard():[info,photos,music,design,finish][step]();if(dashboard){sc.querySelectorAll('[data-edit-section]').forEach(b=>b.onclick=()=>{dashboard=false;step=+b.dataset.editSection;render();$('#scroll').scrollTop=0})}else{oldBind();if(step===0){sc.querySelector('h1').innerHTML='앨범 <u>정보 수정</u>';sc.querySelector('.desc').textContent='앨범 제목과 소개를 수정하세요.';sc.querySelector('.hero')?.remove()}if(step===4){sc.querySelector('h1').innerHTML='감상 화면 <u>미리보기</u>';sc.querySelector('.desc').textContent='수정한 앨범의 감상 화면입니다.'}}sc.onanimationend=()=>sc.classList.remove('screen-in')};
 sc.addEventListener('input',()=>{if(editingView){requestAnimationFrame(nav)}},true);sc.addEventListener('change',()=>{if(editingView){requestAnimationFrame(nav)}},true);
 sc.addEventListener('click', event => {
+  const shareBtn = event.target.closest('[data-share]');
+  if (manager && shareBtn && studioDrive?.openShare) {
+    const found = albums.find(item => item.id === shareBtn.dataset.share);
+    if (found) studioDrive.openShare({ title: found.title, link: found.link, publicLink: !found.private, badgeText: '내 앨범 · NFC & QR 공유' });
+    return;
+  }
+  const delBtn = event.target.closest('[data-delete]');
+  if (manager && delBtn && studioDrive?.remove) {
+    const found = albums.find(item => item.id === delBtn.dataset.delete);
+    if (!found) return;
+    showStudioMessage({
+      title: '이 앨범을 삭제할까요?',
+      message: `'${found.title}' 앨범을 내 앨범 목록에서 삭제하고 Google Drive 휴지통으로 이동합니다.`,
+      detail: '기존 감상 주소와 NFC 키링에서는 더 이상 열리지 않습니다. 원본 사진·음악 파일은 Google Drive에 보존되며, 휴지통에서 30일 이내 복구할 수 있습니다.',
+      action: '삭제하기',
+      cancel: '취소'
+    }, () => studioDrive.run(async () => {
+      await studioDrive.remove(found.id);
+      if (state.id === found.id) {
+        editingView = false;
+        dashboard = false;
+        savedSnapshot = null;
+        state = emptyAlbum();
+      }
+      render();
+    }));
+    return;
+  }
   const edit = event.target.closest('[data-edit]');
   if (!manager || !edit || !studioDrive) return;
   studioDrive.run(async () => {

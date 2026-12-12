@@ -1,5 +1,6 @@
 import * as drive from '../drive.js';
 import { loadThemes, mountPlayer } from '../player.js';
+import { renderQrCardCanvas } from './qr.js';
 
 const login = $('#drive-login');
 const status = $('#drive-status');
@@ -100,16 +101,170 @@ async function save(album, consent) {
   }
 }
 
+const shareDialog = $('#share-dialog');
+const shareBadge = $('#share-badge');
+const shareTitle = $('#share-title');
+const shareDesc = $('#share-desc');
+const sharePublicBody = $('#share-public-body');
+const shareUrlInput = $('#share-url');
+const shareOpenLink = $('#share-open');
+const shareCopyBtn = $('#share-copy');
+const shareQrToggle = $('#share-qr-toggle');
+const shareQrPanel = $('#share-qr-panel');
+const shareQrImg = $('#share-qr-img');
+const shareQrSave = $('#share-qr-save');
+const shareQrShare = $('#share-qr-share');
+const shareFeedback = $('#share-feedback');
+const shareCloseBtn = $('#share-close');
+
+let currentShare = null;
+let currentQrCanvas = null;
+let shareFeedbackTimer;
+
+function showShareFeedback(text) {
+  shareFeedback.textContent = text;
+  shareFeedback.hidden = false;
+  clearTimeout(shareFeedbackTimer);
+  shareFeedbackTimer = setTimeout(() => { shareFeedback.hidden = true; }, 3200);
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+  }
+  shareUrlInput.focus();
+  shareUrlInput.select();
+  try { return document.execCommand('copy'); } catch { return false; }
+}
+
+function safeFileName(title) {
+  const cleaned = String(title || 'NFC-Album').trim().replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40);
+  return `${cleaned || 'NFC-Album'}_QR.png`;
+}
+
+function canvasToBlob(canvas) {
+  return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'));
+}
+
+function ensureQrRendered() {
+  if (!currentShare?.link) return null;
+  if (!currentQrCanvas) {
+    currentQrCanvas = renderQrCardCanvas(currentShare.link, { title: currentShare.title });
+    shareQrImg.src = currentQrCanvas.toDataURL('image/png');
+  }
+  return currentQrCanvas;
+}
+
+function openShareSheet({ title = '', link = '', publicLink = true, badgeText = '저장 완료 · NFC & QR 공유' } = {}) {
+  const albumTitle = (title || state.title || '나의 음악 앨범').trim();
+  currentShare = { title: albumTitle, link, publicLink };
+  currentQrCanvas = null;
+  shareQrPanel.hidden = true;
+  shareQrToggle.textContent = 'QR 코드 변환';
+  shareQrToggle.setAttribute('aria-expanded', 'false');
+  shareQrImg.removeAttribute('src');
+  shareQrShare.hidden = true;
+  shareFeedback.hidden = true;
+  shareBadge.textContent = badgeText;
+
+  if (!publicLink || !link) {
+    shareTitle.textContent = `${albumTitle} (비공개 저장)`;
+    shareDesc.textContent = '이 앨범은 비공개 상태입니다. 공유용 감상 주소와 QR 코드는 공개 앨범에서 사용할 수 있습니다.';
+    sharePublicBody.hidden = true;
+  } else {
+    shareTitle.textContent = albumTitle;
+    shareDesc.textContent = '아래 주소를 NFC 키링에 기록하거나 QR 코드 이미지로 저장해 바로 공유할 수 있습니다.';
+    sharePublicBody.hidden = false;
+    shareUrlInput.value = link;
+    shareOpenLink.href = link;
+  }
+  if (!shareDialog.open) shareDialog.showModal();
+}
+
+shareCloseBtn.onclick = () => shareDialog.close();
+shareDialog.addEventListener('click', event => {
+  if (event.target === shareDialog) shareDialog.close();
+});
+
+shareCopyBtn.onclick = async () => {
+  if (!currentShare?.link) return;
+  const ok = await copyText(currentShare.link);
+  showShareFeedback(ok ? '주소를 복사했습니다! NFC 앱이나 메신저에 바로 붙여넣으세요.' : '주소창을 길게 눌러 복사해 주세요.');
+};
+
+shareQrToggle.onclick = async () => {
+  const willShow = shareQrPanel.hidden;
+  if (willShow) {
+    try {
+      const canvas = ensureQrRendered();
+      shareQrPanel.hidden = false;
+      shareQrToggle.textContent = 'QR 코드 닫기';
+      shareQrToggle.setAttribute('aria-expanded', 'true');
+      const blob = await canvasToBlob(canvas);
+      if (blob && navigator.canShare) {
+        const file = new File([blob], safeFileName(currentShare.title), { type: 'image/png' });
+        shareQrShare.hidden = !navigator.canShare({ files: [file] });
+      }
+    } catch (error) {
+      showShareFeedback(error.message || 'QR 코드를 생성할 수 없습니다.');
+    }
+  } else {
+    shareQrPanel.hidden = true;
+    shareQrToggle.textContent = 'QR 코드 변환';
+    shareQrToggle.setAttribute('aria-expanded', 'false');
+  }
+};
+
+shareQrSave.onclick = async () => {
+  const canvas = ensureQrRendered();
+  if (!canvas) return;
+  const fileName = safeFileName(currentShare.title);
+  const dataUrl = canvas.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  showShareFeedback(`QR 이미지를 저장했습니다 (${fileName}). 저장이 안 되면 위 이미지를 길게 눌러 저장하세요.`);
+};
+
+shareQrShare.onclick = async () => {
+  const canvas = ensureQrRendered();
+  if (!canvas || !navigator.share) return;
+  const blob = await canvasToBlob(canvas);
+  if (!blob) return;
+  const file = new File([blob], safeFileName(currentShare.title), { type: 'image/png' });
+  try {
+    await navigator.share({ title: currentShare.title, text: 'NFC-Album 감상 QR 코드', files: [file] });
+    showShareFeedback('QR 이미지를 공유했습니다.');
+  } catch (error) {
+    if (error?.name !== 'AbortError') showShareFeedback('공유를 완료하지 못했습니다. 저장 버튼을 이용해 주세요.');
+  }
+};
+
 function showLink(file) {
   message('Google Drive에 저장했습니다. ');
-  if (!file.publicLink) { status.append('이 앨범은 비공개입니다.'); return; }
+  const albumTitle = (state.title || '나의 음악 앨범').trim();
+  if (!file.publicLink) {
+    status.append('이 앨범은 비공개입니다.');
+    openShareSheet({ title: albumTitle, link: '', publicLink: false });
+    return;
+  }
+  const url = viewerLink(file);
   const link = document.createElement('a');
-  link.href = viewerLink(file);
+  link.href = url;
   link.textContent = '감상 · NFC 주소 열기';
   link.target = '_blank';
   link.rel = 'noopener';
-  status.append(link);
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'status-share-btn';
+  openBtn.textContent = '복사 · QR 보기';
+  openBtn.onclick = () => openShareSheet({ title: albumTitle, link: url, publicLink: true });
+  status.append(link, openBtn);
   status.scrollIntoView({ block: 'nearest' });
+  openShareSheet({ title: albumTitle, link: url, publicLink: true });
 }
 
 function clearPreview() {
@@ -132,8 +287,32 @@ function preview() {
   });
 }
 
+async function remove(id) {
+  const file = files.get(id);
+  const existing = albums.find(item => item.id === id);
+  if (!file && !existing?.previewMock) throw new Error('앨범 목록을 다시 불러와 주세요.');
+  message('앨범을 삭제하는 중입니다.');
+  if (file) {
+    await drive.trashAlbum(file);
+    files.delete(id);
+  }
+  albums = albums.filter(item => item.id !== id);
+  updateAlbumMenu();
+  message('앨범을 삭제했습니다. (Google Drive 휴지통에서 30일 이내 복구 가능)');
+}
+
+function openCurrentShare() {
+  if (!state.id) return;
+  const identity = identities.get(state) || files.get(state.id);
+  const fromList = albums.find(item => item.id === state.id);
+  const link = identity ? viewerLink(identity) : (fromList?.link || '');
+  const publicLink = identity ? identity.publicLink !== false : (fromList ? !fromList.private : !state.private);
+  openShareSheet({ title: state.title || fromList?.title || '나의 음악 앨범', link, publicLink, badgeText: '저장 완료 · NFC & QR 공유' });
+}
+
 studioDrive = {
-  open, save, run, preview, clearPreview, showLink,
+  open, save, remove, run, preview, clearPreview, showLink,
+  openShare: openShareSheet, openCurrentShare,
   refreshAfterSave: async () => { try { await refresh(); } catch { /* The completed save remains valid. */ } },
   trackSource: async track => track.drive ? drive.loadEditorMedia(track.drive) : track.src
 };
@@ -148,3 +327,37 @@ login.onclick = () => run(async () => {
   message('Google Drive에 연결했습니다.');
 });
 themeReady.then(() => { if ($('[data-production-player]')) render(); }).catch(() => {});
+
+// Local-only visual preview triggers (?preview=saved or ?preview=library) for inspecting UI without Google login.
+if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+  const previewMode = new URLSearchParams(location.search).get('preview');
+  if (previewMode === 'saved') {
+    queueMicrotask(() => {
+      openShareSheet({
+        title: state.title?.trim() || '진안의 바람, 치유의 선율',
+        link: 'https://robin3025-bit.github.io/NFC-Album-v02-test/integration/?album=SAMPLE_ALBUM_ID&rk=SAMPLE_RESOURCE_KEY',
+        publicLink: true,
+        badgeText: '로컬 미리보기 · 저장 완료 화면'
+      });
+    });
+  } else if (previewMode === 'library') {
+    queueMicrotask(() => {
+      albums = [
+        {
+          id: 'mock-album-1', title: '진안의 바람, 치유의 선율', themeId: 'nature-04',
+          photos: [{ src: 'studio-hero.jpg' }], tracks: [{ name: '마이산의 아침.m4a' }],
+          private: false, previewMock: true,
+          link: 'https://robin3025-bit.github.io/NFC-Album-v02-test/integration/?album=SAMPLE_1&rk=KEY_1'
+        },
+        {
+          id: 'mock-album-2', title: '가족 여행 추억 앨범', themeId: 'classic-04',
+          photos: [{ src: 'studio-hero.jpg' }, { src: 'studio-hero.jpg' }], tracks: [{ name: '노을 편지.m4a' }],
+          private: false, previewMock: true,
+          link: 'https://robin3025-bit.github.io/NFC-Album-v02-test/integration/?album=SAMPLE_2&rk=KEY_2'
+        }
+      ];
+      updateAlbumMenu();
+      go(step, true);
+    });
+  }
+}

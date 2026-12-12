@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>NFC-Album · 앨범 스튜디오</title>
   <link rel="stylesheet" href="style.css?v=themes30">
-  <link rel="stylesheet" href="premium.css?v=blue-studio">
+  <link rel="stylesheet" href="premium.css?v=shareqr5">
 <link rel="stylesheet" href="production-preview.css"><link rel="stylesheet" href="player-themes.css?v=finalthemes">
 </head>
 <body>
@@ -53,13 +53,45 @@
         </div>
       </form>
     </dialog>
+    <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title" aria-describedby="share-desc">
+      <div class="share-sheet">
+        <div class="share-head">
+          <span class="share-badge" id="share-badge">저장 완료 · NFC &amp; QR 공유</span>
+          <button type="button" id="share-close" class="share-close" aria-label="닫기">×</button>
+        </div>
+        <h2 id="share-title">감상 · NFC 주소가 준비되었습니다</h2>
+        <p id="share-desc" class="share-desc">아래 주소를 NFC 키링에 기록하거나 QR 코드로 바로 공유할 수 있습니다.</p>
+        <div id="share-public-body">
+          <label class="share-label" for="share-url">감상 · NFC 키링용 주소</label>
+          <div class="share-url-row">
+            <input id="share-url" type="text" readonly>
+          </div>
+          <div class="share-actions">
+            <a id="share-open" class="primary share-btn" href="#" target="_blank" rel="noopener">주소 바로가기</a>
+            <button type="button" id="share-copy" class="secondary share-btn">주소 복사</button>
+            <button type="button" id="share-qr-toggle" class="secondary share-btn" aria-expanded="false">QR 코드 변환</button>
+          </div>
+          <section id="share-qr-panel" class="share-qr-panel" hidden>
+            <div class="share-qr-frame">
+              <img id="share-qr-img" class="share-qr-img" alt="앨범 감상 QR 코드">
+            </div>
+            <div class="share-qr-actions">
+              <button type="button" id="share-qr-save" class="primary share-btn">폰에 QR 이미지 저장</button>
+              <button type="button" id="share-qr-share" class="secondary share-btn" hidden>모바일 공유</button>
+            </div>
+            <p class="share-qr-hint">저장이 바로 시작되지 않으면 위 QR 이미지를 길게 눌러 사진 앱에 저장할 수 있습니다.</p>
+          </section>
+        </div>
+        <p id="share-feedback" class="share-feedback" role="status" hidden></p>
+      </div>
+    </dialog>
   </div>
   <script src="theme-data.js?v=finalthemes"></script>
   <script src="themes.js?v=finalthemes"></script>
   <script src="drafts.js?v=studio-themes"></script>
-  <script src="premium.js?v=blue-studio"></script>
-  <script src="app.js?v=finalthemes"></script>
+  <script src="premium.js?v=shareqr5"></script>
+  <script src="app.js?v=shareqr5"></script>
   <script src="media.js?v=portrait34"></script>
-  <script src="edit.js?v=themes30"></script>
-  <script src="https://accounts.google.com/gsi/client" async></script><script type="module" src="integration.js?v=finalthemes"></script></body>
+  <script src="edit.js?v=shareqr2"></script>
+  <script src="https://accounts.google.com/gsi/client" async></script><script type="module" src="integration.js?v=shareqr2"></script></body>
 </html>

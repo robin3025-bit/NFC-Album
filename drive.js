@@ -236,6 +236,14 @@ export async function saveAlbum(album, identity, progress, consent = false) {
   identity.publicLink = publicLink;
   return identity;
 }
+export async function trashAlbum(file) {
+  if (!validId(file?.id)) throw new Error("삭제할 앨범 정보가 올바르지 않습니다.");
+  await request(`${api}/files/${file.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...mediaHeaders(file) },
+    body: JSON.stringify({ trashed: true }),
+  });
+}
 export function albumLink({ id, resourceKey }) {
   const url = new URL(location.pathname, location.origin);
   url.searchParams.set("album", id);
