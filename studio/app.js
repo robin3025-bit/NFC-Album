@@ -229,7 +229,6 @@ function info() {
     </div>
     <div class="welcome-art" aria-hidden="true">
       <div class="welcome-keyring">
-        <span class="welcome-keyring-loop"></span>
         <img src="studio-hero.jpg" alt="" draggable="false">
         <strong id="welcome-keyring-title">${esc(state.title.trim() || '나의 첫 메모리 앨범')}</strong>
         <small>NFC KEYRING ALBUM</small>
