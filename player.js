@@ -188,7 +188,7 @@ export function mountPlayer(root) {
 
   let album = { tracks: [], photos: [] }, track = 0, photo = 0, trackSrc, photoSrc;
   let repeatOne = false, shuffle = false, shuffleHistory = [];
-  let autoSlide = false, slideTimer = null;
+  let autoSlide = true, slideTimer = null;
   const photoMedia = mediaSlot(), trackMedia = mediaSlot();
   let trackLoad;
 
@@ -203,12 +203,14 @@ export function mountPlayer(root) {
   }
   function syncAutoButtons() {
     const canAuto = album.photos.length >= 2;
-    if (!canAuto && autoSlide) { autoSlide = false; stopAutoSlide(); }
+    const active = autoSlide && canAuto;
+    if (!active) stopAutoSlide();
+    else if (!slideTimer) restartAutoSlide();
     autoBtn.disabled = lbAuto.disabled = !canAuto;
-    autoBtn.setAttribute("aria-pressed", String(autoSlide));
-    lbAuto.setAttribute("aria-pressed", String(autoSlide));
-    autoBtn.classList.toggle("is-on", autoSlide);
-    lbAuto.classList.toggle("is-on", autoSlide);
+    autoBtn.setAttribute("aria-pressed", String(active));
+    lbAuto.setAttribute("aria-pressed", String(active));
+    autoBtn.classList.toggle("is-on", active);
+    lbAuto.classList.toggle("is-on", active);
   }
   function restartAutoSlide() {
     stopAutoSlide();
