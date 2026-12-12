@@ -5,27 +5,71 @@ export function coordinateAlbumTabs(albumId) {
     const channel = new BroadcastChannel("nfc-album-viewer-v1:" + location.pathname.replace(/(?:index\.html)?$/, "") + ":" + albumId);
     const id = crypto.randomUUID();
     const started = Date.now();
-    let active = true;
-    let timer;
+    let probing = true;
+    let probeTimer;
+    let retryA;
+    let retryB;
+    let fallbackTimer;
+    let closed = false;
+
+    const cleanup = () => {
+      if (closed) return;
+      closed = true;
+      probing = false;
+      clearTimeout(probeTimer);
+      clearTimeout(retryA);
+      clearTimeout(retryB);
+      clearTimeout(fallbackTimer);
+      try { channel.close(); } catch { /* ignore */ }
+    };
+
+    const pauseOwnAudio = () => {
+      document.querySelectorAll("audio").forEach(el => {
+        try { el.pause(); } catch { /* ignore */ }
+      });
+    };
+
     channel.onmessage = ({ data }) => {
-      if (!active || !data || data.id === id) return;
+      if (closed || !data || data.id === id) return;
       if (data.type === "probe") {
         channel.postMessage({ type: "ack", id, started, target: data.id });
-      } else if (data.type === "ack" && data.target === id &&
-        (data.started < started || (data.started === started && data.id < id))) {
-        active = false;
-        clearTimeout(timer);
-        channel.close();
+        return;
+      }
+      if (data.type === "supersede" && data.target === id) {
+        // The newly opened tab could not close itself (common on QR scanner intents),
+        // so pause audio and try closing this older background tab to avoid 2 active tabs.
+        pauseOwnAudio();
+        cleanup();
         window.close();
+        return;
+      }
+      if (probing && data.type === "ack" && data.target === id &&
+        (data.started < started || (data.started === started && data.id < id))) {
+        probing = false;
+        clearTimeout(probeTimer);
+        clearTimeout(retryA);
+        clearTimeout(retryB);
+        const existingId = data.id;
+        window.close();
+        fallbackTimer = setTimeout(() => {
+          if (!window.closed && !closed) {
+            try { channel.postMessage({ type: "supersede", id, target: existingId }); } catch { /* ignore */ }
+          }
+        }, 250);
       }
     };
-    channel.postMessage({ type: "probe", id });
-    timer = setTimeout(() => { active = false; channel.onmessage = ({ data }) => {
-      if (data?.type === "probe" && data.id !== id) {
-        channel.postMessage({ type: "ack", id, started, target: data.id });
+
+    const sendProbe = () => {
+      if (probing && !closed) {
+        try { channel.postMessage({ type: "probe", id }); } catch { /* ignore */ }
       }
-    }; }, 950);
-    window.addEventListener("pagehide", () => { clearTimeout(timer); channel.close(); }, { once: true });
+    };
+    sendProbe();
+    retryA = setTimeout(sendProbe, 350);
+    retryB = setTimeout(sendProbe, 900);
+    probeTimer = setTimeout(() => { probing = false; }, 1800);
+
+    window.addEventListener("pagehide", cleanup, { once: true });
     window.addEventListener("pageshow", event => {
       if (event.persisted) coordinateAlbumTabs(albumId);
     }, { once: true });

@@ -1,6 +1,6 @@
 import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js?v=brand2";
 import * as drive from "./drive.js?v=cache1";
-import { coordinateAlbumTabs } from "./tab-control.js";
+import { coordinateAlbumTabs } from "./tab-control.js?v=brand3";
 
 const get = id => document.getElementById(id);
 const status = message => { get("status").textContent = message; };
