@@ -76,3 +76,5 @@ main,main > *,section,.row,.file-controls,.files li > input{min-width:0}
 .album-actions{grid-column:1 / -1;margin-top:3px}
 .replace-file{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:7px;border:1px solid #c6d0db;border-radius:9px;min-height:42px;cursor:pointer}
 .replace-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.raforever-watermark{max-width:1156px;margin:0 auto;padding:8px 18px 26px;text-align:center;font-size:.72rem;font-weight:600;letter-spacing:.08em;color:#536271;opacity:.56;user-select:none;pointer-events:none}
+body.viewer .raforever-watermark{display:none}

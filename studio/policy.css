@@ -9,3 +9,4 @@ h2 { font-size: 1.15rem; margin-top: 28px; }
 a { color: #184f8c; }
 li + li { margin-top: 8px; }
 code, article { overflow-wrap: anywhere; }
+.raforever-watermark { margin-top: 20px; text-align: center; font-size: .74rem; font-weight: 600; letter-spacing: .08em; color: #52677e; opacity: .58; user-select: none; pointer-events: none; }

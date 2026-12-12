@@ -1,4 +1,4 @@
-import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js?v=cache2";
+import { applyTheme, loadThemes, mountPlayer, themes } from "./player.js?v=brand1";
 import * as drive from "./drive.js?v=cache1";
 import { coordinateAlbumTabs } from "./tab-control.js";
 

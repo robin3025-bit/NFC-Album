@@ -700,3 +700,20 @@
   .player .audio-deck { padding: 12px; }
   .player .lb-stage { padding: 8px 12px max(18px, env(safe-area-inset-bottom)); }
 }
+
+/* Subtle RaForever brand watermark inside every player theme */
+.player .brand-watermark {
+  margin-top: 10px;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--ink);
+  opacity: .42;
+  user-select: none;
+  pointer-events: none;
+}
+.player .brand-watermark span {
+  font-weight: 800;
+  letter-spacing: .14em;
+}
