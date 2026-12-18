@@ -2,6 +2,9 @@
 
 ## V0.2
 
+- 2026-12-18 · `미래·SF` 카테고리에 세부 디자인 2종(`future-05` 화염, `future-06` 염화)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)했다.
+- 2026-12-18 · `클래식·명품` 카테고리에 세부 디자인 3종(`classic-06` 파리지앵 아틀리에, `classic-07` 피렌체 벨벳 리본, `classic-08` 빈티지 트렁크)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)했다.
+- 2026-12-18 · `레트로·아날로그` 카테고리에 세부 디자인 3종(`retro-04` 갤러그 아케이드, `retro-05` 카세트 데크 60, `retro-06` 추억의 호외신문)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)하고, 로컬 개발 서버(`serve.mjs`)에 누락된 `media-cache.js` 서빙 경로를 보완했다.
 - 2026-12-12 · 감상 페이지 QR·NFC 중복 탭 제어(`tab-control.js`)를 보강했다. 백그라운드 절전 탭을 놓치지 않도록 다중 재탐색(0·350·900ms, 1.8초 대기)을 적용하고, QR 스캐너 등으로 열린 새 탭의 `window.close()`가 차단된 경우 기존 백그라운드 탭에 `supersede` 신호를 보내 오디오 정지 및 자동 종료를 시도하도록 개선했다.
 - 2026-12-12 · 전 페이지에 은은한 **라포에버(RaForever)** 브랜드 표기를 추가했다. 감상·미리보기 플레이어 하단에 테마 글자색 기반 저불투명도 `라포에버(RaForever)`(`.brand-watermark`), 스튜디오·루트 제작 페이지·개인정보처리방침·이용약관 하단에 `© 2026 라포에버(RaForever)`(`.raforever-watermark`)를 넣고, 향후 페이지·테마에도 적용하도록 `AGENTS.md`에 규칙을 등록했다.
 - 2026-12-12 · 감상 페이지의 데이터 재소모와 사진 깜빡임을 막기 위해 **2단계 미디어 캐시 + 스마트 사진 프리페치**를 적용했다. `player.js`에 사진·음원 세션 메모리 캐시(`photoCache`·`trackCache`), 앞뒤 2~3장 순차 미리 불러오기·사전 디코딩, 직전 사진 유지 전환(로딩 문구·`♫` 빈 화면 제거), 스마트 자동 전환 타이머를 구현했고, `media-cache.js` + `drive.js`에 권한 팝업 없는 브라우저 기기 캐시(IndexedDB, Drive 파일 ID 기준, 최대 100MB/80건 LRU 자동 정리 및 안전 폴백)를 추가했다.

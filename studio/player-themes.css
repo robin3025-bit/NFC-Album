@@ -116,7 +116,7 @@
   --studio-pattern: repeating-linear-gradient(90deg,#c2885629 0 1px,transparent 1px 26px), repeating-linear-gradient(0deg,#c2885629 0 1px,transparent 1px 36px), radial-gradient(ellipse at 50% 33%,#275445,#0b201a 80%);
   --studio-pattern-size: auto, auto, cover;
 }
-.theme-card:is([data-pattern="cyberpink"],[data-pattern="snowfall"],[data-pattern="herbarium"],[data-pattern="greenhouse"]) {
+.theme-card:is([data-pattern="cyberpink"],[data-pattern="snowfall"],[data-pattern="herbarium"],[data-pattern="greenhouse"],[data-pattern="arcade"],[data-pattern="cassette60"],[data-pattern="newsprint"],[data-pattern="parisian"],[data-pattern="florentine"],[data-pattern="trunk"],[data-pattern="stonewall"],[data-pattern="ichimatsu"]) {
   background-image: var(--studio-pattern);
   background-size: var(--studio-pattern-size, cover);
 }
@@ -717,3 +717,773 @@
   font-weight: 800;
   letter-spacing: .14em;
 }
+
+/* Retro-Analog portrait trio: Galaga Arcade (retro-04), Cassette Deck 60 (retro-05), Vintage Newspaper (retro-06) */
+:is(.player,.theme-card)[data-pattern="arcade"] {
+  --studio-pattern:
+    radial-gradient(circle at 14% 18%, #ff4d6d 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 84% 14%, #3ef0ff 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 32% 62%, #ffd447 0 1.2px, transparent 2px),
+    radial-gradient(circle at 72% 76%, #ffffffb0 0 1.1px, transparent 2px),
+    repeating-linear-gradient(0deg, #0000 0 3px, #04061155 3px 4px),
+    linear-gradient(160deg, #090d1f 0%, #101936 55%, #070914 100%);
+  --studio-pattern-size: 92px 92px, 118px 118px, 104px 104px, 84px 84px, auto, cover;
+}
+.player[data-frame="pixel"] {
+  border: 3px solid #2b4f82;
+  box-shadow: inset 0 0 0 2px #090d1f, 0 10px 26px #03050c99;
+}
+.player[data-frame="pixel"] h1 {
+  letter-spacing: .04em;
+  text-shadow: 2px 2px 0 #ff3b6b, -1px -1px 0 #1d9bf0;
+}
+.player[data-frame="pixel"] .frame {
+  border: 3px solid #3ef0ff;
+  border-radius: 0;
+  background: #060914;
+  box-shadow: inset 0 0 0 2px #ff4d6d, 0 0 16px #3ef0ff33;
+}
+.player[data-frame="pixel"] .frame img {
+  border-radius: 0;
+}
+.player[data-player="arcade"] .transport button {
+  border-radius: 2px;
+  border: 2px solid #3ef0ff;
+  background: #101a38;
+  color: #eef6ff;
+  box-shadow: 0 3px 0 #1b4b72;
+}
+.player[data-player="arcade"] .transport .accent {
+  border-color: #ffd447;
+  background: #3ef0ff;
+  color: #090d1f;
+  box-shadow: 0 3px 0 #157d96;
+}
+.player[data-player="arcade"] .seek {
+  --seek-track: repeating-linear-gradient(90deg, transparent 0 4px, #0b0e1d 4px 6px), linear-gradient(90deg, #ff4d6d, #ffd447 45%, #3ef0ff var(--played, 0%), #243356 var(--played, 0%));
+}
+.player[data-player="arcade"] .playlist {
+  border: 2px solid #274a78;
+  border-radius: 0;
+  background: #080c19d9;
+  padding: 4px;
+}
+.player[data-player="arcade"] .playlist button {
+  border: 0;
+  border-inline-start: 4px solid #3ef0ff;
+  border-bottom: 1px dashed #29456e;
+  border-radius: 0;
+  background: #0f162e;
+  color: #eef6ff;
+}
+.player[data-player="arcade"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #ffd447;
+  background: #172448;
+  outline: 1px solid #ff4d6d;
+}
+
+:is(.player,.theme-card)[data-pattern="cassette60"] {
+  --studio-pattern:
+    linear-gradient(90deg, #e85d1a 0 18px, #2b2622 18px 22px, transparent 22px),
+    radial-gradient(circle, #38302826 1px, transparent 1.6px),
+    linear-gradient(180deg, #f3ecdc 0%, #e5dac2 100%);
+  --studio-pattern-size: cover, 9px 9px, cover;
+}
+.player[data-frame="tapedeck"] {
+  border: 4px solid #332c25;
+  box-shadow: inset 0 0 0 2px #d8ccb4, 0 10px 24px #241e1836;
+}
+.player[data-frame="tapedeck"] h1 {
+  letter-spacing: .03em;
+  color: #241e18;
+}
+.player[data-frame="tapedeck"] .frame {
+  border: 6px solid #2b2622;
+  border-bottom-width: 14px;
+  border-radius: 4px;
+  background: #1f1b18;
+  box-shadow: inset 0 0 0 2px #e85d1a;
+}
+.player[data-frame="tapedeck"] .frame img {
+  border-radius: 1px;
+}
+.player[data-player="tapedeck"] .transport {
+  background: #dcd1bc;
+  border: 1px solid #9d907a;
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+.player[data-player="tapedeck"] .transport button {
+  border-radius: 3px;
+  border: 1px solid #5a5147;
+  background: linear-gradient(180deg, #f6f0e2, #d4c8b2);
+  color: #241e18;
+  box-shadow: 0 3px 0 #5a5147;
+}
+.player[data-player="tapedeck"] .transport .accent {
+  background: linear-gradient(180deg, #ff7936, #e85d1a);
+  border-color: #8f340a;
+  color: #fff8ef;
+  box-shadow: 0 3px 0 #8f340a;
+}
+.player[data-player="tapedeck"] .seek {
+  --seek-track: linear-gradient(to right, #e85d1a 0 var(--played, 0%), #8d806c66 var(--played, 0%));
+}
+.player[data-player="tapedeck"] .playlist {
+  border: 2px solid #2b2622;
+  border-radius: 4px;
+  background: #f5efe0;
+  padding: 4px;
+}
+.player[data-player="tapedeck"] .playlist button {
+  border: 0;
+  border-inline-start: 4px solid #e85d1a;
+  border-bottom: 1px dashed #a89b84;
+  border-radius: 0;
+  background: #faf5e9;
+  color: #241e18;
+}
+.player[data-player="tapedeck"] .playlist button[aria-current="true"] {
+  background: #ffebd9;
+  outline: 2px solid #e85d1a;
+}
+
+:is(.player,.theme-card)[data-pattern="newsprint"] {
+  --studio-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23544a3a' opacity='.18' filter='url(%23g)' d='M0 0h140v140H0z'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, transparent 0 47px, #1c1a1712 47px 48px),
+    radial-gradient(ellipse at 50% 35%, #f5eedf, #dfd2b8 85%);
+  --studio-pattern-size: 140px 140px, auto, cover;
+}
+.player[data-frame="newspaper"] {
+  border: 1px solid #1c1a17;
+  outline: 3px double #1c1a17;
+  outline-offset: -6px;
+}
+.player[data-frame="newspaper"] h1 {
+  border-block: 2px solid #1c1a17;
+  padding-block: 6px;
+  letter-spacing: .04em;
+}
+.player[data-frame="newspaper"] .frame {
+  border: 3px double #1c1a17;
+  border-radius: 0;
+  padding: 5px;
+  background: #f5efe1;
+}
+.player[data-frame="newspaper"] .frame img {
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border-radius: 0;
+  filter: sepia(.22) contrast(1.05);
+}
+.player[data-player="newspaper"] .transport {
+  border-block: 1px solid #1c1a17;
+  padding-block: 7px;
+}
+.player[data-player="newspaper"] .transport button {
+  border-radius: 0;
+  border: 1px solid #1c1a17;
+  background: #f4ecda;
+  color: #1c1a17;
+}
+.player[data-player="newspaper"] .transport .accent {
+  background: #8f2b22;
+  border-color: #5b1812;
+  color: #fbf5e8;
+}
+.player[data-player="newspaper"] .seek {
+  --seek-track: linear-gradient(to right, #1c1a17 0 var(--played, 0%), #1c1a1733 var(--played, 0%));
+}
+.player[data-player="newspaper"] .playlist {
+  border-block: 2px solid #1c1a17;
+  border-radius: 0;
+  background: #f4ecda99;
+}
+.player[data-player="newspaper"] .playlist button {
+  border: 0;
+  border-bottom: 1px solid #1c1a1740;
+  border-radius: 0;
+  background: transparent;
+  color: #1c1a17;
+}
+.player[data-player="newspaper"] .playlist button[aria-current="true"] {
+  background: #e5d8bd;
+  outline: 1px solid #8f2b22;
+}
+
+/* Classic-Luxury portrait trio: Parisian Atelier (classic-06), Florentine Ribbon (classic-07), Vintage Trunk (classic-08) */
+:is(.player,.theme-card)[data-pattern="parisian"] {
+  --studio-pattern:
+    linear-gradient(90deg, transparent 0 12px, #b38b4d2b 12px 13px, transparent 13px),
+    repeating-linear-gradient(45deg, #1a181608 0 1px, transparent 1px 6px),
+    radial-gradient(ellipse at 50% 25%, #fbf8f2, #ebe3d5 85%);
+  --studio-pattern-size: cover, 12px 12px, cover;
+}
+.player[data-frame="parisian"] {
+  border: 1px solid #1a1816;
+  box-shadow: inset 0 0 0 5px #f4efe6, inset 0 0 0 6px #b38b4d, 0 12px 28px #1a18161a;
+}
+.player[data-frame="parisian"] h1 {
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+.player[data-frame="parisian"] .frame {
+  border: 1px solid #1a1816;
+  border-radius: 0;
+  padding: 6px;
+  background: #fcfaf6;
+  box-shadow: 0 0 0 1px #b38b4d;
+}
+.player[data-frame="parisian"] .frame img {
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 0;
+}
+.player[data-player="parisian"] .transport {
+  border-block: 1px solid #1a181633;
+  padding-block: 7px;
+}
+.player[data-player="parisian"] .transport button {
+  border-radius: 0;
+  border: 1px solid #1a1816;
+  background: #fcfaf6;
+  color: #1a1816;
+}
+.player[data-player="parisian"] .transport .accent {
+  background: #1a1816;
+  border-color: #b38b4d;
+  color: #f4efe6;
+}
+.player[data-player="parisian"] .seek {
+  --seek-track: linear-gradient(to right, #b38b4d 0 var(--played, 0%), #1a181626 var(--played, 0%));
+}
+.player[data-player="parisian"] .playlist {
+  border-top: 1px solid #1a1816;
+  border-bottom: 1px solid #b38b4d;
+  border-radius: 0;
+  background: #faf6ee;
+}
+.player[data-player="parisian"] .playlist button {
+  border: 0;
+  border-bottom: 1px solid #1a18161a;
+  border-radius: 0;
+  background: transparent;
+  color: #1a1816;
+}
+.player[data-player="parisian"] .playlist button[aria-current="true"] {
+  border-inline-start: 3px solid #b38b4d;
+  background: #efe7d8;
+  outline: none;
+}
+
+:is(.player,.theme-card)[data-pattern="florentine"] {
+  --studio-pattern:
+    linear-gradient(180deg, #1b4d34 0 5px, #8b1e24 5px 11px, #1b4d34 11px 16px, transparent 16px),
+    repeating-linear-gradient(45deg, #d4af5a14 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, #d4af5a14 0 1px, transparent 1px 14px),
+    radial-gradient(ellipse at 50% 35%, #1c3f2c, #0e2016 85%);
+  --studio-pattern-size: cover, 20px 20px, 20px 20px, cover;
+}
+.player[data-frame="heritageweb"] {
+  border: 3px double #d4af5a;
+  box-shadow: inset 0 0 0 2px #8b1e24, 0 12px 28px #08140d99;
+}
+.player[data-frame="heritageweb"] h1 {
+  letter-spacing: .07em;
+  text-shadow: 0 1px 10px #08140dcc;
+}
+.player[data-frame="heritageweb"] .frame {
+  border: 3px double #d4af5a;
+  border-bottom: 6px solid #8b1e24;
+  border-radius: 2px;
+  background: #0d2016;
+  box-shadow: 0 0 0 1px #1b4d34;
+}
+.player[data-frame="heritageweb"] .frame img {
+  border-radius: 0;
+}
+.player[data-player="florentine"] .transport {
+  border-block: 1px solid #d4af5a55;
+  padding-block: 7px;
+}
+.player[data-player="florentine"] .transport button {
+  border-radius: 50%;
+  border: 1px solid #d4af5a;
+  background: #173526;
+  color: #f8eed6;
+}
+.player[data-player="florentine"] .transport .accent {
+  background: #8b1e24;
+  border: 2px solid #d4af5a;
+  color: #f8eed6;
+}
+.player[data-player="florentine"] .seek {
+  --seek-track: linear-gradient(90deg, #1b4d34, #8b1e24 45%, #d4af5a var(--played, 0%), #d4af5a33 var(--played, 0%));
+}
+.player[data-player="florentine"] .playlist {
+  border: 1px solid #d4af5a66;
+  border-radius: 2px;
+  background: #0f2318cc;
+  padding: 4px;
+}
+.player[data-player="florentine"] .playlist button {
+  border: 0;
+  border-inline-start: 3px solid #8b1e24;
+  border-bottom: 1px solid #d4af5a26;
+  border-radius: 0;
+  background: #142d20;
+  color: #f8eed6;
+}
+.player[data-player="florentine"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #d4af5a;
+  background: #1e4230;
+  outline: 1px solid #d4af5a;
+}
+
+:is(.player,.theme-card)[data-pattern="trunk"] {
+  --studio-pattern:
+    radial-gradient(circle at 50% 50%, #d3a15c29 0 2px, transparent 2.6px),
+    repeating-linear-gradient(45deg, #d3a15c17 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(-45deg, #d3a15c17 0 1px, transparent 1px 18px),
+    radial-gradient(ellipse at 50% 30%, #3a271c, #21150f 85%);
+  --studio-pattern-size: 26px 26px, 26px 26px, 26px 26px, cover;
+}
+.player[data-frame="leathertrunk"] {
+  border: 5px solid #7d4e29;
+  box-shadow: inset 0 0 0 2px #d3a15c, 0 12px 28px #120b07aa;
+}
+.player[data-frame="leathertrunk"] h1 {
+  letter-spacing: .06em;
+  color: #f6ead5;
+}
+.player[data-frame="leathertrunk"] .frame {
+  border: 6px solid #8c5a32;
+  border-radius: 4px;
+  background: #231610;
+  box-shadow: inset 0 0 0 1px #d3a15c, 0 0 0 1px #d3a15c88;
+}
+.player[data-frame="leathertrunk"] .frame img {
+  border-radius: 1px;
+}
+.player[data-player="trunk"] .transport {
+  border-block: 1px dashed #d3a15c66;
+  padding-block: 7px;
+}
+.player[data-player="trunk"] .transport button {
+  border-radius: 4px;
+  border: 1px solid #d3a15c;
+  background: #3d281c;
+  color: #f6ead5;
+  box-shadow: 0 2px 0 #190f0a;
+}
+.player[data-player="trunk"] .transport .accent {
+  background: linear-gradient(180deg, #e5b877, #c58f46);
+  border-color: #f6ead5;
+  color: #24160e;
+}
+.player[data-player="trunk"] .seek {
+  --seek-track: linear-gradient(to right, #d3a15c 0 var(--played, 0%), #d3a15c38 var(--played, 0%));
+}
+.player[data-player="trunk"] .playlist {
+  border: 1px solid #8c5a32;
+  border-radius: 4px;
+  background: #21150fd9;
+  padding: 4px;
+}
+.player[data-player="trunk"] .playlist button {
+  border: 0;
+  border-inline-start: 3px solid #8c5a32;
+  border-bottom: 1px dashed #d3a15c33;
+  border-radius: 0;
+  background: #2e1e15;
+  color: #f6ead5;
+}
+.player[data-player="trunk"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #d3a15c;
+  background: #3f2a1e;
+  outline: 1px solid #d3a15c;
+}
+
+/* Future-SF real flame photo duo: Crimson Flame (future-05: 화염) & Azure Flame (future-06: 염화) */
+:is(.player,.theme-card)[data-pattern="stonewall"] {
+  --studio-pattern:
+    linear-gradient(180deg, rgba(12, 3, 3, .34) 0%, rgba(16, 4, 4, .64) 58%, rgba(10, 2, 2, .82) 100%),
+    url("../backgrounds/flame-red.jpg");
+  --studio-pattern-size: cover, cover;
+  background-position: center, center;
+}
+.player[data-frame="harness"] {
+  border: 2px solid #ff6a2b;
+  box-shadow: inset 0 0 0 2px #fde04766, 0 0 30px #ff3b1f55;
+}
+.player[data-frame="harness"] h1 {
+  letter-spacing: .1em;
+  color: #fff6e6;
+  text-shadow: 0 0 14px #ff4d1c, 0 2px 0 #7f1d1d;
+}
+.player[data-frame="harness"] .frame {
+  border: 4px solid #ff6a2b;
+  border-radius: 12px;
+  background: #140404;
+  box-shadow: 0 0 0 2px #fde047, 0 0 24px #ff3b1f99;
+}
+.player[data-frame="harness"] .frame::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180' preserveAspectRatio='none'%3E%3Crect x='6' y='6' width='228' height='168' rx='14' fill='none' stroke='%23fde047' stroke-width='2' stroke-dasharray='18 8 6 8' opacity='.9'/%3E%3Cpath d='M16 16Q28 6 40 16M200 16Q212 6 224 16M16 164Q28 174 40 164M200 164Q212 174 224 164' fill='none' stroke='%23ff4d1c' stroke-width='3'/%3E%3C/svg%3E");
+}
+.player[data-frame="harness"] .frame img {
+  border-radius: 8px;
+}
+.player[data-player="stonewall"] .transport {
+  border-block: 1px solid #ff6a2b88;
+  background: #240707c7;
+  padding-block: 8px;
+}
+.player[data-player="stonewall"] .transport button {
+  border-radius: 50%;
+  border: 2px solid #ff8c2b;
+  background: linear-gradient(180deg, #5c1010, #2b0606);
+  color: #fff4e6;
+}
+.player[data-player="stonewall"] .transport .accent {
+  background: linear-gradient(135deg, #fde047, #ff4d1c 55%, #b91c1c);
+  border: 2px solid #ffffff;
+  color: #1f0504;
+  box-shadow: 0 0 18px #ff5722cc;
+}
+.player[data-player="stonewall"] .seek {
+  --seek-track: linear-gradient(90deg, #b91c1c, #ff4d1c 50%, #fde047 var(--played, 0%), #fff4e633 var(--played, 0%));
+}
+.player[data-player="stonewall"] .playlist {
+  border: 1px solid #ff6a2b88;
+  border-radius: 8px;
+  background: #170404e6;
+  padding: 4px;
+}
+.player[data-player="stonewall"] .playlist button {
+  border: 0;
+  border-inline-start: 4px solid #ff4d1c;
+  border-bottom: 1px solid #ff6a2b2e;
+  border-radius: 0;
+  background: #2b0909;
+  color: #fff4e6;
+}
+.player[data-player="stonewall"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #fde047;
+  background: #4d1210;
+  outline: 1px solid #ff6a2b;
+}
+
+:is(.player,.theme-card)[data-pattern="ichimatsu"] {
+  --studio-pattern:
+    linear-gradient(180deg, rgba(2, 7, 18, .34) 0%, rgba(3, 10, 26, .62) 58%, rgba(2, 5, 16, .82) 100%),
+    url("../backgrounds/flame-blue.png");
+  --studio-pattern-size: cover, cover;
+  background-position: center, center;
+}
+.player[data-frame="tsuba"] {
+  border: 2px solid #38bdf8;
+  box-shadow: inset 0 0 0 2px #bae6fd66, 0 0 30px #0ea5e955;
+}
+.player[data-frame="tsuba"] h1 {
+  letter-spacing: .1em;
+  color: #eaf6ff;
+  text-shadow: 0 0 14px #38bdf8, 0 2px 0 #1e3a8a;
+}
+.player[data-frame="tsuba"] .frame {
+  border: 4px solid #38bdf8;
+  border-radius: 12px;
+  background: #030a18;
+  box-shadow: 0 0 0 2px #e0f2fe, 0 0 24px #0ea5e999;
+}
+.player[data-frame="tsuba"] .frame::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180' preserveAspectRatio='none'%3E%3Crect x='6' y='6' width='228' height='168' rx='14' fill='none' stroke='%23bae6fd' stroke-width='2' stroke-dasharray='18 8 6 8' opacity='.92'/%3E%3Cpath d='M16 16Q28 6 40 16M200 16Q212 6 224 16M16 164Q28 174 40 164M200 164Q212 174 224 164' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3C/svg%3E");
+}
+.player[data-frame="tsuba"] .frame img {
+  border-radius: 8px;
+}
+.player[data-player="ichimatsu"] .transport {
+  border-block: 1px solid #38bdf888;
+  background: #061530c7;
+  padding-block: 8px;
+}
+.player[data-player="ichimatsu"] .transport button {
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  background: linear-gradient(180deg, #102a5c, #07142e);
+  color: #eaf6ff;
+}
+.player[data-player="ichimatsu"] .transport .accent {
+  background: linear-gradient(135deg, #e0f2fe, #38bdf8 52%, #1d4ed8);
+  border: 2px solid #ffffff;
+  color: #041024;
+  box-shadow: 0 0 18px #38bdf8cc;
+}
+.player[data-player="ichimatsu"] .seek {
+  --seek-track: linear-gradient(90deg, #1d4ed8, #38bdf8 50%, #e0f2fe var(--played, 0%), #eaf6ff33 var(--played, 0%));
+}
+.player[data-player="ichimatsu"] .playlist {
+  border: 1px solid #38bdf888;
+  border-radius: 8px;
+  background: #040d20e6;
+  padding: 4px;
+}
+.player[data-player="ichimatsu"] .playlist button {
+  border: 0;
+  border-inline-start: 4px solid #38bdf8;
+  border-bottom: 1px solid #38bdf82e;
+  border-radius: 0;
+  background: #091836;
+  color: #eaf6ff;
+}
+.player[data-player="ichimatsu"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #e0f2fe;
+  background: #132d5e;
+  outline: 1px solid #38bdf8;
+}
+
+/* Per-concept Audio Deck, Disc/Emblem, Mode Pills & Transport Geometry */
+/* 1. Retro Arcade (retro-04) */
+.player[data-player="arcade"] .audio-deck {
+  border-radius: 0;
+  border: 2px solid #3ef0ff;
+  background: #060a18eb;
+  box-shadow: inset 0 0 18px #3ef0ff1f;
+}
+.player[data-player="arcade"] .lp-disc {
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #3ef0ff, inset 0 0 0 2px #ff4d6d;
+  background:
+    linear-gradient(#3ef0ff55, #3ef0ff55) center / 100% 2px no-repeat,
+    linear-gradient(#3ef0ff55, #3ef0ff55) center / 2px 100% no-repeat,
+    radial-gradient(circle, #ffd447 0 22%, #ff4d6d 23% 44%, #090d1f 45% 100%);
+}
+.player[data-player="arcade"] .repeat-btn,
+.player[data-player="arcade"] .shuffle-toggle {
+  border-radius: 0;
+  border: 1.5px solid #3ef0ff;
+  background: #0b132b;
+}
+.player[data-player="arcade"] .shuffle-toggle button { border-radius: 0; }
+.player[data-player="arcade"] .repeat-btn.is-on,
+.player[data-player="arcade"] .shuffle-toggle button.is-on {
+  background: #ffd447;
+  color: #090d1f;
+  border-color: #ffd447;
+}
+.player[data-player="arcade"] .transport {
+  justify-content: space-between;
+  padding-inline: 10px;
+}
+.player[data-player="arcade"] .transport button { border-radius: 2px; width: 42px; height: 42px; }
+.player[data-player="arcade"] .transport .t-toggle.accent { width: 72px; height: 46px; border-radius: 4px; }
+
+/* 2. Retro Cassette Deck (retro-05) */
+.player[data-player="tapedeck"] .audio-deck {
+  border-radius: 4px;
+  border: 2px solid #2b2622;
+  background: #e9dec8ee;
+  box-shadow: inset 0 2px 0 #fff8eb;
+}
+.player[data-player="tapedeck"] .lp-disc {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #2b2622, inset 0 0 0 2px #e85d1a;
+  background:
+    repeating-conic-gradient(#f6f0e2 0 15deg, #2b2622 15deg 30deg) center / 18px 18px no-repeat,
+    radial-gradient(circle, #f6f0e2 0 28%, #e85d1a 29% 46%, #241e18 47% 100%);
+}
+.player[data-player="tapedeck"] .repeat-btn,
+.player[data-player="tapedeck"] .shuffle-toggle {
+  border-radius: 3px;
+  border: 1px solid #5a5147;
+  background: #d4c8b2;
+}
+.player[data-player="tapedeck"] .shuffle-toggle button { border-radius: 2px; }
+.player[data-player="tapedeck"] .repeat-btn.is-on,
+.player[data-player="tapedeck"] .shuffle-toggle button.is-on {
+  background: #e85d1a;
+  color: #fff8ef;
+  border-color: #8f340a;
+}
+.player[data-player="tapedeck"] .transport { gap: 5px; }
+.player[data-player="tapedeck"] .transport button { width: 54px; height: 40px; border-radius: 3px; }
+.player[data-player="tapedeck"] .transport .t-toggle.accent { width: 66px; height: 42px; border-radius: 3px; }
+
+/* 3. Retro Newspaper (retro-06) */
+.player[data-player="newspaper"] .audio-deck {
+  border-radius: 0;
+  border: 1px solid #1c1a17;
+  border-top: 3px double #1c1a17;
+  background: #f5efe1e6;
+}
+.player[data-player="newspaper"] .lp-disc {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #f5efe1, 0 0 0 1.5px #8f2b22;
+  background: radial-gradient(circle, #f5efe1 0 22%, #8f2b22 23% 68%, #1c1a17 69% 100%);
+}
+.player[data-player="newspaper"] .repeat-btn,
+.player[data-player="newspaper"] .shuffle-toggle {
+  border-radius: 0;
+  border: 1px solid #1c1a17;
+  background: #f4ecda;
+}
+.player[data-player="newspaper"] .shuffle-toggle button { border-radius: 0; }
+.player[data-player="newspaper"] .repeat-btn.is-on,
+.player[data-player="newspaper"] .shuffle-toggle button.is-on {
+  background: #1c1a17;
+  color: #f5efe1;
+  border-color: #1c1a17;
+}
+.player[data-player="newspaper"] .transport {
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 12px;
+}
+.player[data-player="newspaper"] .transport button { border-radius: 0; width: 42px; height: 38px; }
+.player[data-player="newspaper"] .transport .t-toggle.accent { width: 62px; height: 42px; border-radius: 0; }
+
+/* 4. Classic Parisian Atelier (classic-06) */
+.player[data-player="parisian"] .audio-deck {
+  border-radius: 0;
+  border: 1px solid #1a1816;
+  outline: 1px solid #b38b4d;
+  outline-offset: -4px;
+  background: #fcfaf6eb;
+}
+.player[data-player="parisian"] .lp-disc {
+  box-shadow: inset 0 0 0 1px #b38b4d;
+  background: radial-gradient(circle, #fcfaf6 0 16%, #b38b4d 17% 28%, #1a1816 29% 78%, #b38b4d 79% 84%, #1a1816 85% 100%);
+}
+.player[data-player="parisian"] .repeat-btn,
+.player[data-player="parisian"] .shuffle-toggle {
+  border-radius: 0;
+  border: 1px solid #1a181666;
+  background: #fcfaf6;
+}
+.player[data-player="parisian"] .shuffle-toggle button { border-radius: 0; }
+.player[data-player="parisian"] .repeat-btn.is-on,
+.player[data-player="parisian"] .shuffle-toggle button.is-on {
+  background: #1a1816;
+  color: #f4efe6;
+  border-color: #1a1816;
+}
+.player[data-player="parisian"] .transport { gap: 20px; }
+.player[data-player="parisian"] .transport button { border-radius: 0; width: 40px; height: 40px; }
+.player[data-player="parisian"] .transport .t-toggle.accent { width: 52px; height: 52px; border-radius: 0; }
+
+/* 5. Classic Florentine Ribbon (classic-07) */
+.player[data-player="florentine"] .audio-deck {
+  border-radius: 8px;
+  border: 2px double #d4af5a;
+  background: #0e2217eb;
+  box-shadow: inset 0 0 18px #08140d;
+}
+.player[data-player="florentine"] .lp-disc {
+  box-shadow: 0 0 0 2px #d4af5a;
+  background: radial-gradient(circle, #d4af5a 0 14%, #8b1e24 15% 48%, #132a1e 49% 84%, #d4af5a 85% 100%);
+}
+.player[data-player="florentine"] .repeat-btn,
+.player[data-player="florentine"] .shuffle-toggle {
+  border-radius: 4px;
+  border: 1px solid #d4af5a88;
+  background: #142d20;
+}
+.player[data-player="florentine"] .shuffle-toggle button { border-radius: 3px; }
+.player[data-player="florentine"] .repeat-btn.is-on,
+.player[data-player="florentine"] .shuffle-toggle button.is-on {
+  background: #8b1e24;
+  color: #f8eed6;
+  border-color: #d4af5a;
+}
+
+/* 6. Classic Vintage Trunk (classic-08) */
+.player[data-player="trunk"] .audio-deck {
+  border-radius: 6px;
+  border: 2px solid #8c5a32;
+  box-shadow: inset 0 0 0 1px #d3a15c66;
+  background: #1f140eeb;
+}
+.player[data-player="trunk"] .lp-disc {
+  box-shadow: 0 0 0 2px #d3a15c;
+  background: radial-gradient(circle, #2a1c14 0 18%, #d3a15c 19% 36%, #2a1c14 37% 78%, #8c5a32 79% 100%);
+}
+.player[data-player="trunk"] .repeat-btn,
+.player[data-player="trunk"] .shuffle-toggle {
+  border-radius: 4px;
+  border: 1px solid #d3a15c88;
+  background: #2e1e15;
+}
+.player[data-player="trunk"] .shuffle-toggle button { border-radius: 3px; }
+.player[data-player="trunk"] .repeat-btn.is-on,
+.player[data-player="trunk"] .shuffle-toggle button.is-on {
+  background: #d3a15c;
+  color: #24160e;
+  border-color: #d3a15c;
+}
+.player[data-player="trunk"] .transport { gap: 12px; }
+.player[data-player="trunk"] .transport button { border-radius: 6px; }
+.player[data-player="trunk"] .transport .t-toggle.accent { width: 58px; height: 48px; border-radius: 8px; }
+
+/* 7. Future Crimson Flame (future-05: 화염) */
+.player[data-player="stonewall"] .audio-deck {
+  border-radius: 10px;
+  border: 1.5px solid #ff6a2b;
+  background: rgba(20, 4, 4, .78);
+  box-shadow: 0 0 22px #ff3b1f33;
+}
+.player[data-player="stonewall"] .lp-disc {
+  box-shadow: 0 0 14px #ff4d1c99, inset 0 0 0 1.5px #fde047aa;
+  background: radial-gradient(circle, #fffbeb 0 16%, #fde047 17% 34%, #ff4d1c 35% 66%, #7f1d1d 67% 100%);
+}
+.player[data-player="stonewall"] .repeat-btn,
+.player[data-player="stonewall"] .shuffle-toggle {
+  border-radius: 5px;
+  border: 1px solid #ff6a2b99;
+  background: #2b0909;
+}
+.player[data-player="stonewall"] .shuffle-toggle button { border-radius: 4px; }
+.player[data-player="stonewall"] .repeat-btn.is-on,
+.player[data-player="stonewall"] .shuffle-toggle button.is-on {
+  background: linear-gradient(135deg, #fde047, #ff4d1c);
+  color: #1f0504;
+  border-color: #fde047;
+}
+.player[data-player="stonewall"] .transport button { border-radius: 10px; }
+.player[data-player="stonewall"] .transport .t-toggle.accent { width: 58px; height: 58px; border-radius: 50%; }
+
+/* 8. Future Azure Flame (future-06: 염화) */
+.player[data-player="ichimatsu"] .audio-deck {
+  border-radius: 10px;
+  border: 1.5px solid #38bdf8;
+  background: rgba(4, 12, 28, .78);
+  box-shadow: 0 0 22px #0ea5e933;
+}
+.player[data-player="ichimatsu"] .lp-disc {
+  box-shadow: 0 0 14px #38bdf899, inset 0 0 0 1.5px #e0f2feaa;
+  background: radial-gradient(circle, #ffffff 0 16%, #bae6fd 17% 34%, #0ea5e9 35% 66%, #1e3a8a 67% 100%);
+}
+.player[data-player="ichimatsu"] .repeat-btn,
+.player[data-player="ichimatsu"] .shuffle-toggle {
+  border-radius: 5px;
+  border: 1px solid #38bdf899;
+  background: #091836;
+}
+.player[data-player="ichimatsu"] .shuffle-toggle button { border-radius: 4px; }
+.player[data-player="ichimatsu"] .repeat-btn.is-on,
+.player[data-player="ichimatsu"] .shuffle-toggle button.is-on {
+  background: linear-gradient(135deg, #e0f2fe, #38bdf8);
+  color: #041024;
+  border-color: #bae6fd;
+}
+.player[data-player="ichimatsu"] .transport button { border-radius: 10px; }
+.player[data-player="ichimatsu"] .transport .t-toggle.accent { width: 58px; height: 58px; border-radius: 50%; }

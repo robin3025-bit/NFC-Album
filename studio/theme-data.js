@@ -161,7 +161,10 @@ const studioThemeData = [
 const studioThemeAdditions = {
   retro: [
     ['retro-02', '카세트 클럽', '#432719', '#fff2ce', '#ffc879', 'grooves', 'print', 'deck', 'mono', 'split'],
-    ['retro-03', '아날로그 극장', '#451923', '#fff1e1', '#ffa89a', 'marquee', 'arch', 'rail', 'serif', 'feature']
+    ['retro-03', '아날로그 극장', '#451923', '#fff1e1', '#ffa89a', 'marquee', 'arch', 'rail', 'serif', 'feature'],
+    ['retro-04', '갤러그 아케이드', '#0b0e1d', '#eef6ff', '#3ef0ff', 'arcade', 'pixel', 'arcade', 'mono', 'portrait'],
+    ['retro-05', '카세트 데크 60', '#ede4d0', '#241e18', '#e85d1a', 'cassette60', 'tapedeck', 'tapedeck', 'mono', 'portrait'],
+    ['retro-06', '추억의 호외신문', '#ebe2cf', '#1c1a17', '#8f2b22', 'newsprint', 'newspaper', 'newspaper', 'serif', 'portrait']
   ],
   sentimental: [
     ['sentimental-02', '달빛 편지지', '#453759', '#fff6f0', '#eac9ff', 'linen', 'print', 'capsule', 'serif', 'feature'],
@@ -176,7 +179,9 @@ const studioThemeAdditions = {
   future: [
     ['future-02', '오비탈 스테이션', '#171633', '#f5f0ff', '#c99bff', 'orbit', 'orbit', 'deck', 'mono', 'feature'],
     ['future-03', '시그널 랩', '#082e34', '#e4fff8', '#78ffe0', 'grid', 'edge', 'rail', 'grotesk', 'split'],
-    ['future-04', '사이버핑크의 밤', '#100f24', '#f7eeff', '#66f5ff', 'cyberpink', 'octagon', 'neon', 'grotesk', 'portrait']
+    ['future-04', '사이버핑크의 밤', '#100f24', '#f7eeff', '#66f5ff', 'cyberpink', 'octagon', 'neon', 'grotesk', 'portrait'],
+    ['future-05', '화염', '#1a0605', '#fff4e6', '#ff5722', 'stonewall', 'harness', 'stonewall', 'serif', 'portrait'],
+    ['future-06', '염화', '#051024', '#eaf6ff', '#38bdf8', 'ichimatsu', 'tsuba', 'ichimatsu', 'serif', 'portrait']
   ],
   romance: [
     ['romance-02', '리본에 묶은 편지', '#642d42', '#fff3ef', '#ffbfcc', 'linen', 'print', 'capsule', 'serif', 'split'],
@@ -191,7 +196,10 @@ const studioThemeAdditions = {
     ['classic-02', '오페라 박스', '#391726', '#fff4d7', '#ffd28a', 'marquee', 'arch', 'deck', 'serif', 'feature'],
     ['classic-03', '백자 살롱', '#f0eadb', '#2b2420', '#72473e', 'linen', 'edge', 'rail', 'grotesk', 'split'],
     ['classic-04', '한옥의 사계', '#f7efdd', '#34291f', '#9d362b', 'hanji', 'lattice', 'ink', 'serif', 'portrait'],
-    ['classic-05', '유리 온실', '#102b23', '#fff1cb', '#e5bd76', 'greenhouse', 'stainedglass', 'jewel', 'serif', 'portrait']
+    ['classic-05', '유리 온실', '#102b23', '#fff1cb', '#e5bd76', 'greenhouse', 'stainedglass', 'jewel', 'serif', 'portrait'],
+    ['classic-06', '파리지앵 아틀리에', '#f4efe6', '#1a1816', '#b38b4d', 'parisian', 'parisian', 'parisian', 'serif', 'portrait'],
+    ['classic-07', '피렌체 벨벳 리본', '#132a1e', '#f8eed6', '#d4af5a', 'florentine', 'heritageweb', 'florentine', 'serif', 'portrait'],
+    ['classic-08', '빈티지 트렁크', '#2a1c14', '#f6ead5', '#d3a15c', 'trunk', 'leathertrunk', 'trunk', 'serif', 'portrait']
   ],
   art: [
     ['art-02', '콜라주 아틀리에', '#45316a', '#fff5e6', '#ffca80', 'collage', 'print', 'deck', 'grotesk', 'split'],

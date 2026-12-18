@@ -1,5 +1,29 @@
 # 프로젝트 상태
 
+## 2026-12-18 미래·SF 세부 테마 2종 추가
+
+- `studio/theme-data.js`와 `studio/player-themes.css`에 `미래·SF`(`future`) 신규 세부 디자인 2종을 추가했다.
+  - `future-05` **화염** (`stonewall` / `harness` / `stonewall` / `serif`): 화려한 붉은 불꽃·금빛 불티 SVG 배경, 불꽃 네온 테두리 액자 및 크림슨-골드 컨트롤.
+  - `future-06` **염화** (`ichimatsu` / `tsuba` / `ichimatsu` / `serif`): 화려한 푸른 불꽃·청백 불티 SVG 배경, 사파이어-시안 발광 액자 및 푸른 불꽃 컨트롤.
+- 검증 범위(Level 1, 로컬 미리보기 `node serve.mjs`): `/studio/` Step 4(`미래·SF` 4종 목록·미리보기)와 `/` 루트 페이지에서 `390x844` 모바일·`1200x860` 데스크톱 기준 콘솔 오류 0건, 네트워크 실패 0건, 가로 넘침 0px, SVG 오버레이 비간섭(`pointer-events: none`)을 확인했다. 실제 Drive 연동·모바일 실기기 검증은 배포 후 확인이 필요하다.
+
+## 2026-12-18 클래식·명품 세부 테마 3종 추가
+
+- `studio/theme-data.js`와 `studio/player-themes.css`에 `클래식·명품`(`classic`) 신규 세부 디자인 3종을 추가했다.
+  - `classic-06` **파리지앵 아틀리에** (`parisian` / `parisian` / `parisian` / `serif`): 파리지앵 아이보리·블랙·브래스 골드 미니멀 라인, 이중 헤어라인 액자 및 클래식 컨트롤.
+  - `classic-07` **피렌체 벨벳 리본** (`florentine` / `heritageweb` / `florentine` / `serif`): 딥 포레스트 그린 자카드·그린/레드/그린 웹 리본 스트라이프, 앤티크 골드 이중 베젤 프레임 및 버건디-골드 컨트롤.
+  - `classic-08` **빈티지 트렁크** (`trunk` / `leathertrunk` / `trunk` / `serif`): 다크 에스프레소 트렁크 캔버스 다이아몬드 패턴, 탄 브라운 가죽 스티치 프레임 및 브래스 하드웨어 컨트롤.
+- 검증 범위(Level 1, 로컬 미리보기 `node serve.mjs 8767`): `/studio/` Step 4(`클래식·명품` 6종 목록·미리보기)와 `/` 루트 페이지에서 `390x844` 모바일·`1200x860` 데스크톱 기준 콘솔 오류 0건, 네트워크 실패 0건, 가로 넘침 0px를 확인했다. 실제 Drive 연동·모바일 실기기 검증은 배포 후 확인이 필요하다.
+
+## 2026-12-18 레트로·아날로그 세부 테마 3종 추가 및 로컬 서버 보완
+
+- `studio/theme-data.js`와 `studio/player-themes.css`에 `레트로·아날로그`(`retro`) 신규 세부 디자인 3종을 추가했다.
+  - `retro-04` **갤러그 아케이드** (`arcade` / `pixel` / `arcade` / `mono`): CRT 스캔라인·별빛 배경, 네온 시안/핑크 픽셀 프레임, 분절 LED 진행 바·아케이드 버튼.
+  - `retro-05` **카세트 데크 60** (`cassette60` / `tapedeck` / `tapedeck` / `mono`): 오렌지 스파인·도트 그리드 카세트 배경, 다크 데크 창 프레임, 물리 데크형 재생 버튼·카세트 인덱스 목록.
+  - `retro-06` **추억의 호외신문** (`newsprint` / `newspaper` / `newspaper` / `serif`): 신문지 질감·세로 단선 배경, 이중 괘선 신문 액자·제호 라인, 활판 인쇄형 컨트롤.
+- `serve.mjs` 정적 라우팅 목록에 `media-cache.js`를 추가해 로컬 미리보기(`node serve.mjs`)에서 스튜디오 미리보기 및 루트 페이지 스크립트가 404 없이 초기화되도록 보완했다.
+- 검증 범위(Level 1, 로컬 미리보기 `node serve.mjs 8766`): `/studio/` Step 4(`레트로·아날로그` 4종 목록·미리보기)와 `/` 루트 페이지에서 `390x844` 모바일·`1200x860` 데스크톱 기준 콘솔 오류 0건, 네트워크 실패 0건, 가로 넘침 0px를 확인했다. 실제 Drive 연동·모바일 실기기 검증은 배포 후 확인이 필요하다.
+
 ## 2026-12-12 공통 플레이어 Memory-Album UX 통일 및 스튜디오 개편
 
 - 공통 플레이어(`player.js`, `studio/player-themes.css`, `style.css`, `studio/production-preview.css`)를 **Memory-Album 재생 UX와 통일**했다. 사용자가 선택한 테마·배경·프레임(`data-theme`, `data-pattern`, `data-frame`, `data-font`, `data-player`, `data-layout`)은 100% 유지하면서, 감상 페이지(`index.html?album=...`)와 제작 스튜디오 미리보기(`studio/index.html`) 양쪽 모두에 아래 기능을 적용했다.
