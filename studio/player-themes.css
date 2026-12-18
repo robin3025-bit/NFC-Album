@@ -116,7 +116,7 @@
   --studio-pattern: repeating-linear-gradient(90deg,#c2885629 0 1px,transparent 1px 26px), repeating-linear-gradient(0deg,#c2885629 0 1px,transparent 1px 36px), radial-gradient(ellipse at 50% 33%,#275445,#0b201a 80%);
   --studio-pattern-size: auto, auto, cover;
 }
-.theme-card:is([data-pattern="cyberpink"],[data-pattern="snowfall"],[data-pattern="herbarium"],[data-pattern="greenhouse"],[data-pattern="arcade"],[data-pattern="cassette60"],[data-pattern="newsprint"],[data-pattern="parisian"],[data-pattern="florentine"],[data-pattern="trunk"],[data-pattern="stonewall"],[data-pattern="ichimatsu"]) {
+.theme-card:is([data-pattern="cyberpink"],[data-pattern="snowfall"],[data-pattern="herbarium"],[data-pattern="greenhouse"],[data-pattern="arcade"],[data-pattern="cassette60"],[data-pattern="newsprint"],[data-pattern="parisian"],[data-pattern="florentine"],[data-pattern="trunk"],[data-pattern="stonewall"],[data-pattern="ichimatsu"],[data-pattern="halloween"]) {
   background-image: var(--studio-pattern);
   background-size: var(--studio-pattern-size, cover);
 }
@@ -850,10 +850,11 @@
 
 :is(.player,.theme-card)[data-pattern="newsprint"] {
   --studio-pattern:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23544a3a' opacity='.18' filter='url(%23g)' d='M0 0h140v140H0z'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(90deg, transparent 0 47px, #1c1a1712 47px 48px),
-    radial-gradient(ellipse at 50% 35%, #f5eedf, #dfd2b8 85%);
-  --studio-pattern-size: 140px 140px, auto, cover;
+    linear-gradient(180deg, rgba(243, 234, 214, .74) 0%, rgba(236, 225, 201, .82) 100%),
+    url("../backgrounds/newsprint-88.jpg");
+  --studio-pattern-size: cover, 100% auto;
+  background-repeat: no-repeat, repeat-y;
+  background-position: center, top center;
 }
 .player[data-frame="newspaper"] {
   border: 1px solid #1c1a17;
@@ -1487,3 +1488,110 @@
 }
 .player[data-player="ichimatsu"] .transport button { border-radius: 10px; }
 .player[data-player="ichimatsu"] .transport .t-toggle.accent { width: 58px; height: 58px; border-radius: 50%; }
+
+/* 9. Season Halloween (season-05: 할로윈) */
+:is(.player,.theme-card)[data-pattern="halloween"] {
+  --studio-pattern:
+    linear-gradient(180deg, rgba(16, 9, 18, .38) 0%, rgba(20, 10, 22, .64) 56%, rgba(14, 7, 16, .84) 100%),
+    url("../backgrounds/halloween.jpg");
+  --studio-pattern-size: cover, cover;
+  background-position: center, center;
+}
+.player[data-frame="pumpkin"] {
+  border: 3px solid #ff7b1c;
+  box-shadow: inset 0 0 0 2px #4a1d61, 0 0 26px #ff7b1c44;
+}
+.player[data-frame="pumpkin"] h1 {
+  letter-spacing: .06em;
+  color: #fff4e2;
+  text-shadow: 0 2px 0 #4a154b, 0 0 14px #ff7b1caa;
+}
+.player[data-frame="pumpkin"] .frame {
+  border: 4px solid #ff7b1c;
+  border-radius: 16px;
+  background: #170d1a;
+  box-shadow: 0 0 0 2px #a855f7, 0 0 20px #ff7b1c66;
+}
+.player[data-frame="pumpkin"] .frame::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 180' preserveAspectRatio='none'%3E%3Cg stroke='%23e9d5ff' stroke-width='1.2' fill='none' opacity='.55'%3E%3Cpath d='M0 0L38 30M0 16L26 38M18 0L40 20M240 0L202 30M240 16L214 38M222 0L200 20'/%3E%3Cpath d='M8 26Q22 22 28 8M232 26Q218 22 212 8'/%3E%3C/g%3E%3Cpath d='M110 8c3-4 7-4 10 0 3-4 7-4 10 0-3 5-6 7-10 5-4 2-7 0-10-5z' fill='%231b111c' stroke='%23ff7b1c' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+.player[data-frame="pumpkin"] .frame img {
+  border-radius: 12px;
+}
+.player[data-player="halloween"] .audio-deck {
+  border-radius: 16px;
+  border: 2px solid #ff7b1c;
+  background: rgba(24, 12, 28, .84);
+  box-shadow: 0 0 22px #ff7b1c33;
+}
+.player[data-player="halloween"] .lp-disc {
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ff7b1c88;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M18 3h4v6h-4z' fill='%2322c55e'/%3E%3Ccircle cx='20' cy='22' r='15' fill='%23ff7b1c' stroke='%23fde047' stroke-width='1.5'/%3E%3Cpath d='M12 19l3-4 3 4zM22 19l3-4 3 4zM12 25q8 6 16 0-4 7-8 7t-8-7z' fill='%231b111c'/%3E%3C/svg%3E");
+}
+.player[data-player="halloween"] .repeat-btn,
+.player[data-player="halloween"] .shuffle-toggle {
+  border-radius: 99px;
+  border: 1.5px solid #ff7b1c99;
+  background: #28132f;
+}
+.player[data-player="halloween"] .repeat-btn.is-on,
+.player[data-player="halloween"] .shuffle-toggle button.is-on {
+  background: #ff7b1c;
+  color: #1b111c;
+  border-color: #fde047;
+}
+.player[data-player="halloween"] .transport {
+  gap: 10px;
+}
+.player[data-player="halloween"] .transport::before {
+  content: '🎃';
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+.player[data-player="halloween"] .transport::after {
+  content: '👻';
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+.player[data-player="halloween"] .transport button {
+  border-radius: 14px;
+  border: 2px solid #a855f7;
+  background: linear-gradient(180deg, #3b1747, #220d29);
+  color: #fff4e2;
+}
+.player[data-player="halloween"] .transport .t-toggle.accent {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid #fde047;
+  background: radial-gradient(circle at 38% 28%, #fde047, #ff7b1c 58%, #c2410c);
+  color: #1b111c;
+  box-shadow: 0 0 18px #ff7b1cbb;
+}
+.player[data-player="halloween"] .seek {
+  --seek-track: linear-gradient(90deg, #ff7b1c, #fde047 var(--played, 0%), #a855f744 var(--played, 0%));
+}
+.player[data-player="halloween"] .playlist {
+  border: 1.5px solid #ff7b1c88;
+  border-radius: 10px;
+  background: #170b1ce6;
+  padding: 4px;
+}
+.player[data-player="halloween"] .playlist button {
+  border: 0;
+  border-inline-start: 4px solid #ff7b1c;
+  border-bottom: 1px solid #a855f733;
+  border-radius: 0;
+  background: #24122b;
+  color: #fff4e2;
+}
+.player[data-player="halloween"] .playlist button[aria-current="true"] {
+  border-inline-start-color: #fde047;
+  background: #3d1c47;
+  outline: 1px solid #ff7b1c;
+}

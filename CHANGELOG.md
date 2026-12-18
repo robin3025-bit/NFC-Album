@@ -2,6 +2,7 @@
 
 ## V0.2
 
+- 2026-12-18 · `계절·이벤트` 카테고리에 `season-05` 할로윈(`backgrounds/halloween.jpg` 배경·호박/할로윈 컨트롤)을 추가하고, `retro-06` 추억의 호외신문에 실사 신문 배경(`backgrounds/newsprint-88.jpg`)을 반영했다.
 - 2026-12-18 · `미래·SF` 카테고리에 세부 디자인 2종(`future-05` 화염, `future-06` 염화)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)했다.
 - 2026-12-18 · `클래식·명품` 카테고리에 세부 디자인 3종(`classic-06` 파리지앵 아틀리에, `classic-07` 피렌체 벨벳 리본, `classic-08` 빈티지 트렁크)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)했다.
 - 2026-12-18 · `레트로·아날로그` 카테고리에 세부 디자인 3종(`retro-04` 갤러그 아케이드, `retro-05` 카세트 데크 60, `retro-06` 추억의 호외신문)을 추가(`studio/theme-data.js`, `studio/player-themes.css`)하고, 로컬 개발 서버(`serve.mjs`)에 누락된 `media-cache.js` 서빙 경로를 보완했다.

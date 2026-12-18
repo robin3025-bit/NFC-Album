@@ -213,7 +213,8 @@ const studioThemeAdditions = {
   season: [
     ['season-02', '초여름 소풍', '#32452e', '#fffbe5', '#e7f783', 'canopy', 'orbit', 'deck', 'grotesk', 'split'],
     ['season-03', '첫눈 극장', '#263b63', '#eff6ff', '#a5d9ff', 'halftone', 'arch', 'rail', 'serif', 'feature'],
-    ['season-04', '겨울의 스노우볼', '#dcebf5', '#19364b', '#806332', 'snowfall', 'snowglobe', 'winter', 'serif', 'portrait']
+    ['season-04', '겨울의 스노우볼', '#dcebf5', '#19364b', '#806332', 'snowfall', 'snowglobe', 'winter', 'serif', 'portrait'],
+    ['season-05', '할로윈', '#1b111c', '#fff4e2', '#ff7b1c', 'halloween', 'pumpkin', 'halloween', 'grotesk', 'portrait']
   ]
 };
 

@@ -1,5 +1,11 @@
 # 프로젝트 상태
 
+## 2026-12-18 계절·이벤트 할로윈 및 옛날 신문 배경 이미지 반영
+
+- `studio/theme-data.js`와 `studio/player-themes.css`에 `계절·이벤트`(`season`) 신규 세부 디자인 `season-05` **할로윈**(`halloween` / `pumpkin` / `halloween`)을 추가했다. `backgrounds/halloween.jpg` 배경 위에 거미줄·박쥐 액자 프레임, 호박 잭오랜턴 디스크, `🎃`·`👻` 재생 컨트롤 장식 및 호박 오렌지-퍼플 오디오 덱을 적용했다.
+- `retro-06` **추억의 호외신문**의 `newsprint` 배경을 실제 신문 지면 이미지(`backgrounds/newsprint-88.jpg`, `100% auto` 세로 반복)로 교체했다.
+- 검증 범위(Level 1, 로컬 미리보기 `node serve.mjs`): `/studio/`와 `/`에서 `390x844` 모바일·`1200x860` 데스크톱 기준 HTTP 200 에셋 로딩, 콘솔 오류 0건, 네트워크 실패 0건, 가로 넘침 0px를 확인했다.
+
 ## 2026-12-18 미래·SF 세부 테마 2종 추가
 
 - `studio/theme-data.js`와 `studio/player-themes.css`에 `미래·SF`(`future`) 신규 세부 디자인 2종을 추가했다.
